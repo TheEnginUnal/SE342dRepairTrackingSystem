@@ -49,3 +49,19 @@ def talep_detay(request, talep_id):
         "onarim": getattr(talep, "onarim", None),
     }
     return render(request, "servis/talep_detay.html", baglam)
+
+
+def talep_yeni(request):
+    """FR-01"""
+    baglam = {"cihazlar": request.kullanici.cihazlar.order_by("device_id")}
+    if request.method == "POST":
+        try:
+            talep = services.talep_olustur(
+                request.kullanici, request.POST.get("cihaz"), request.POST.get("aciklama")
+            )
+            messages.success(request, f"{talep.request_code} kodlu talep oluşturuldu.")
+            return redirect("talep_detay", talep_id=talep.pk)
+        except services.IslemHatasi as hata:
+            messages.error(request, str(hata))
+            baglam["girilen"] = request.POST
+    return render(request, "servis/talep_yeni.html", baglam)
