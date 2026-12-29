@@ -15,7 +15,7 @@
 </form>
 <details class="demo"><summary>Demo hesapları</summary>
   <p class="soluk">Parola gerekmez. Bir hesaba basınca e-postası forma yazılır.</p>
-  {% for k in demo_hesaplar %}<button type="button" data-rol="{{ k.role }}" data-eposta="{{ k.email }}"><b>{{ k.full_name }}</b><small>{{ k.email }}</small></button>{% endfor %}
+  <div class="kartlar">{% for k in demo_hesaplar %}<button type="button" data-rol="{{ k.role }}" data-eposta="{{ k.email }}"><span class="harf" aria-hidden="true">{{ k.bas_harfler }}</span><span><b>{{ k.full_name }}</b><small>{{ k.email }}</small></span></button>{% endfor %}</div>
 </details>
 </div>
 <script>

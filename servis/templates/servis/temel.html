@@ -2,23 +2,41 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block baslik %}Talepler{% endblock %} · Teknik Servis Takip</title>
-<link rel="stylesheet" href="{% static 'servis/stil.css' %}">
+<title>{% block baslik %}Talepler{% endblock %} · se342-Teknik Servis Takip</title>
+<link rel="stylesheet" href="{% static 'servis/stil.css' %}?v=3">
 </head>
 <body>
-<header class="ust"><div class="ic">
-  <a class="marka" href="{% url 'talepler' %}">Teknik Servis Takip</a>
+<header class="ust">
+  <a class="marka" href="{% url 'talepler' %}"><span>se342-</span>Teknik Servis Takip</a>
   {% if kullanici %}
-  <nav>
-    <a href="{% url 'talepler' %}">Talepler</a>
-    {% block menu %}{% include "servis/menu.html" %}{% endblock %}
-  </nav>
-  <div class="kim"><span><b>{{ kullanici.full_name }}</b> {{ kullanici.get_role_display }}</span>
-    <form method="post" action="{% url 'cikis' %}">{% csrf_token %}<button class="baglanti">Çıkış yap</button></form></div>
+  <details class="hesap" id="hesap">
+    <summary aria-label="Hesap menüsü: {{ kullanici.full_name }}">
+      <span class="harf" aria-hidden="true">{{ kullanici.bas_harfler }}</span>
+      <span class="kim"><b>{{ kullanici.full_name }}</b><small>{{ kullanici.get_role_display }}</small></span>
+      <svg class="ok" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>
+    </summary>
+    <div class="hesap-kutu">
+      <p><b>{{ kullanici.full_name }}</b><small>{{ kullanici.email }}</small></p>
+      <form method="post" action="{% url 'cikis' %}">{% csrf_token %}<button>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3H4v14h4M12 6l4 4-4 4M16 10H8"/></svg>Çıkış yap</button></form>
+    </div>
+  </details>
   {% endif %}
-</div></header>
-<main class="ic">
+</header>
+<div class="govde{% if not kullanici %} yalin{% endif %}">
+{% if kullanici %}{% include "servis/menu.html" %}{% endif %}
+<main>
   {% for m in messages %}<p class="mesaj {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
   {% block icerik %}{% endblock %}
 </main>
+</div>
+{% if kullanici %}<script>
+(function () {
+  var h = document.getElementById("hesap");
+  document.addEventListener("click", function (e) { if (!h.contains(e.target)) h.open = false; });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && h.open) { h.open = false; h.querySelector("summary").focus(); }
+  });
+})();
+</script>{% endif %}
 </body></html>

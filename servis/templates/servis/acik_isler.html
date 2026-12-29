@@ -16,10 +16,10 @@
 </table></div>{% else %}<p class="bos">Açık talep yok.</p>{% endif %}
 <h2 class="liste-bas">Müşteri kararı bekleyen teklifler <span>({{ teklifler|length }})</span></h2>
 {% if teklifler %}<div class="kaydir"><table>
-<thead><tr><th>Kod</th><th class="sayi">Tutar</th><th>Müşteri</th><th>Telefon</th><th>Cihaz</th><th>Hazırlayan</th><th class="sayi">Tahmini gün</th><th>Teklif tarihi</th></tr></thead>
+<thead><tr><th>Kod</th><th class="sayi">Tutar</th><th>Müşteri</th><th>Cihaz</th><th>Hazırlayan</th><th class="sayi">Tahmini gün</th><th>Teklif tarihi</th></tr></thead>
 <tbody>{% for q in teklifler %}<tr>
   <td><a href="{% url 'talep_detay' q.request_id %}">{{ q.request.request_code }}</a></td><td class="sayi">{{ q.amount }} {{ q.currency }}</td>
-  <td>{{ q.request.customer }}</td><td class="tek">{{ q.request.customer.phone }}</td><td>{{ q.request.device }}</td><td>{{ q.prepared_by_technician }}</td>
+  <td>{{ q.request.customer }}<small class="tel">{{ q.request.customer.phone }}</small></td><td>{{ q.request.device }}</td><td>{{ q.prepared_by_technician }}</td>
   <td class="sayi">{{ q.estimated_days }}</td><td>{{ q.created_at|date:"d.m.Y H:i" }}</td></tr>{% endfor %}</tbody>
 </table></div>{% else %}<p class="bos">Karar bekleyen teklif yok.</p>{% endif %}
 {% endblock %}

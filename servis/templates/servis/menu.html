@@ -1,1 +1,16 @@
-{% if kullanici.role != "CUSTOMER" %}<a href="{% url 'acik_isler' %}">Açık işler</a>{% endif %}
+{% with sayfa=request.resolver_match.url_name %}
+<nav class="yan" aria-label="Ana menü">
+  <a href="{% url 'talepler' %}"{% if sayfa != "acik_isler" and sayfa != "talep_yeni" and sayfa != "cihaz_yeni" %} aria-current="page"{% endif %}>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12v14H4zM7 7h6M7 10h6M7 13h4"/></svg>
+    {% if kullanici.role == "CUSTOMER" %}Taleplerim{% elif kullanici.role == "TECHNICIAN" %}Bana atananlar{% else %}Tüm talepler{% endif %}</a>
+  {% if kullanici.role == "CUSTOMER" %}
+  <a href="{% url 'talep_yeni' %}"{% if sayfa == "talep_yeni" or sayfa == "cihaz_yeni" %} aria-current="page"{% endif %}>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 100 14 7 7 0 000-14zM10 7v6M7 10h6"/></svg>
+    Yeni talep aç</a>
+  {% else %}
+  <a href="{% url 'acik_isler' %}"{% if sayfa == "acik_isler" %} aria-current="page"{% endif %}>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 100 14 7 7 0 000-14zM10 6v4l3 2"/></svg>
+    Açık işler</a>
+  {% endif %}
+</nav>
+{% endwith %}

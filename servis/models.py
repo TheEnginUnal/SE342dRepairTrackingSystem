@@ -25,6 +25,11 @@ class Kullanici(models.Model):
         managed = False
         db_table = "users"
 
+    @property
+    def bas_harfler(self):
+        parcalar = self.full_name.split()
+        return "".join(p[0] for p in (parcalar[:1] + parcalar[1:][-1:])).upper()
+
     def __str__(self):
         return self.full_name
 
