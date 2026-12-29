@@ -135,7 +135,9 @@ def t06(t):
     t.s.get_by_role("link", name="Açık işler").click()
     t.s.select_option("#teknisyen", label="Burak Aydin")
     t.bas("Göster")
-    t.goruntu("Burak Aydin için açık işler")
+    t.goruntu("Açık talepler")
+    t.s.evaluate("scrollTo(0, document.body.scrollHeight)")
+    t.goruntu("Karar bekleyen teklifler")
     listeler = [[k[-4:] for k in t.s.locator(".kaydir").nth(i).locator("tbody td:first-child").all_inner_texts()]
                 for i in range(t.s.locator(".kaydir").count())]
     t.kontrol("Açık talepler", ["0003", "0006", "0004", "0005"], listeler[0])
