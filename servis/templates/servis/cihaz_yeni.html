@@ -1,0 +1,15 @@
+{% extends "servis/temel.html" %}
+{% block baslik %}Cihaz ekle{% endblock %}
+{% block icerik %}
+<div class="bas"><h1>Cihaz ekle</h1></div>
+{% if kullanici.role != "CUSTOMER" %}<p class="bos">Cihazı yalnızca müşteri ekleyebilir.</p>
+{% else %}
+<form method="post" class="kutu dar">{% csrf_token %}
+  <label for="tur">Cihaz türü</label>
+  <select id="tur" name="tur">{% for kod, ad in turler %}<option value="{{ kod }}"{% if girilen.tur == kod %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>
+  <label for="marka">Marka</label><input id="marka" name="marka" required maxlength="50" value="{{ girilen.marka }}">
+  <label for="model">Model</label><input id="model" name="model" required maxlength="80" value="{{ girilen.model }}">
+  <label for="seri_no">Seri numarası</label><input id="seri_no" name="seri_no" required maxlength="80" value="{{ girilen.seri_no }}">
+  <button class="dugme">Cihazı ekle</button>
+</form>{% endif %}
+{% endblock %}

@@ -1,13 +1,40 @@
 {% extends "servis/temel.html" %}
-{% block baslik %}Kullanıcı seç{% endblock %}
+{% block baslik %}Giriş{% endblock %}
 {% block icerik %}
-<h1>Hangi kullanıcıyla devam edeceksiniz?</h1>
-<p class="soluk">Demo sürümünde parola yoktur. Yapabileceğiniz işlemler seçtiğiniz role göre değişir.</p>
-<form method="post" class="roller">{% csrf_token %}
-  {% for ad, liste in gruplar %}
-  <section><h2>{{ ad }}</h2>
-    {% for k in liste %}<button class="kisi" name="kullanici_id" value="{{ k.user_id }}"><b>{{ k.full_name }}</b>{% if k.specialization %}<small>{{ k.specialization }}</small>{% endif %}</button>{% endfor %}
-  </section>
-  {% endfor %}
+<div class="kapi">
+<h1>Giriş yap</h1>
+<form method="post" class="kutu" id="giris-formu">{% csrf_token %}
+  <fieldset class="rolsec"><legend>Rolünüz</legend>
+    {% for kod, ad in roller %}<input type="radio" name="rol" id="rol-{{ kod }}" value="{{ kod }}"{% if kod == secili_rol %} checked{% endif %}><label for="rol-{{ kod }}">{{ ad }}</label>{% endfor %}
+  </fieldset>
+  <label for="eposta">E-posta</label>
+  <input id="eposta" name="eposta" type="email" autocomplete="off" required maxlength="150" value="{{ girilen.eposta }}">
+  <button class="dugme genis">Giriş yap</button>
+  <p class="kayit-satiri" data-rol="CUSTOMER">Hesabınız yok mu? <a href="{% url 'kayit' %}">Yeni kayıt aç</a></p>
+  <p class="kayit-satiri soluk" data-rol="PERSONEL">Personel hesapları sistemde tanımlıdır.</p>
 </form>
+<details class="demo"><summary>Demo hesapları</summary>
+  <p class="soluk">Parola gerekmez. Bir hesaba basınca e-postası forma yazılır.</p>
+  {% for k in demo_hesaplar %}<button type="button" data-rol="{{ k.role }}" data-eposta="{{ k.email }}"><b>{{ k.full_name }}</b><small>{{ k.email }}</small></button>{% endfor %}
+</details>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("giris-formu"), eposta = document.getElementById("eposta");
+  function guncelle() {
+    var rol = form.elements.rol.value;
+    document.querySelectorAll("[data-rol]").forEach(function (e) {
+      var hedef = e.dataset.rol;
+      e.hidden = hedef === "PERSONEL" ? rol === "CUSTOMER" : hedef !== rol;
+    });
+  }
+  form.querySelectorAll("[name=rol]").forEach(function (r) {
+    r.addEventListener("change", function () { eposta.value = ""; guncelle(); });
+  });
+  document.querySelectorAll(".demo button").forEach(function (b) {
+    b.addEventListener("click", function () { eposta.value = b.dataset.eposta; eposta.focus(); });
+  });
+  guncelle();
+})();
+</script>
 {% endblock %}

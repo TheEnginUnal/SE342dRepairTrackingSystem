@@ -1,0 +1,18 @@
+{% extends "servis/temel.html" %}
+{% block baslik %}Yeni müşteri kaydı{% endblock %}
+{% block icerik %}
+<div class="kapi">
+<h1>Yeni müşteri kaydı</h1>
+<form method="post" class="kutu">{% csrf_token %}
+  <label for="ad_soyad">Ad soyad</label>
+  <input id="ad_soyad" name="ad_soyad" required maxlength="100" value="{{ girilen.ad_soyad }}">
+  <label for="eposta">E-posta</label>
+  <input id="eposta" name="eposta" type="email" required maxlength="150" placeholder="ad.soyad@example.com" value="{{ girilen.eposta }}">
+  <label for="telefon">Telefon</label>
+  <input id="telefon" name="telefon" type="tel" required maxlength="20" placeholder="0532 000 0000" value="{{ girilen.telefon }}">
+  <button class="dugme genis">Kaydı tamamla</button>
+  <p class="kayit-satiri">Zaten kayıtlı mısınız? <a href="{% url 'giris' %}">Giriş yap</a></p>
+</form>
+<p class="soluk">Bu bir demo uygulamasıdır, gerçek kişisel bilgi girmeyin.</p>
+</div>
+{% endblock %}

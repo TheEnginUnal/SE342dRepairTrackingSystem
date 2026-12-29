@@ -3,10 +3,12 @@
 {% block icerik %}
 <div class="bas"><h1>Yeni servis talebi</h1></div>
 {% if kullanici.role != "CUSTOMER" %}<p class="bos">Servis talebini yalnızca müşteri açabilir.</p>
+{% elif not cihazlar %}<div class="bos">Kayıtlı cihazınız yok. Talep açmak için önce cihazınızı ekleyin.<br><a class="dugme" href="{% url 'cihaz_yeni' %}">Cihaz ekle</a></div>
 {% else %}
 <form method="post" class="kutu dar">{% csrf_token %}
   <label for="cihaz">Cihaz</label>
   <select id="cihaz" name="cihaz">{% for c in cihazlar %}<option value="{{ c.device_id }}"{% if girilen.cihaz == c.device_id|stringformat:"d" %} selected{% endif %}>{{ c }} ({{ c.serial_number }})</option>{% endfor %}</select>
+  <a class="ek" href="{% url 'cihaz_yeni' %}">Listede yok mu? Yeni cihaz ekle</a>
   <label for="aciklama">Arıza açıklaması</label>
   <textarea id="aciklama" name="aciklama" aria-describedby="ipucu">{{ girilen.aciklama }}</textarea>
   <small id="ipucu">En az 10 karakter yazın.</small><br>

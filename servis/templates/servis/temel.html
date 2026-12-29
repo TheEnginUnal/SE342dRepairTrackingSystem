@@ -14,7 +14,7 @@
     {% block menu %}{% include "servis/menu.html" %}{% endblock %}
   </nav>
   <div class="kim"><span><b>{{ kullanici.full_name }}</b> {{ kullanici.get_role_display }}</span>
-    <a href="{% url 'giris' %}">Kullanıcı değiştir</a></div>
+    <form method="post" action="{% url 'cikis' %}">{% csrf_token %}<button class="baglanti">Çıkış yap</button></form></div>
   {% endif %}
 </div></header>
 <main class="ic">

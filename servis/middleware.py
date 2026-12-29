@@ -1,7 +1,7 @@
-"""Demo kullanıcı seçimi.
+"""Oturumdaki kullanıcıyı bulur, giriş yapmamış ziyaretçiyi giriş sayfasına yönlendirir.
 
-Kimlik doğrulama vize kapsamı dışındadır (Varsayım 7): kullanıcı listeden seçilir
-ve seçimi imzalı oturum çerezinde tutulur. Rol kontrolleri services.py içindedir.
+Demo kapsamında parola yoktur (vize Varsayım 7): kullanıcı rolü ve e-postasıyla girer (FR-11),
+kimliği imzalı oturum çerezinde tutulur. Rol kontrolleri services.py içindedir.
 """
 from django.shortcuts import redirect
 from django.urls import reverse
@@ -18,7 +18,7 @@ class AktifKullaniciMiddleware:
         request.kullanici = (
             Kullanici.objects.filter(pk=kimlik, is_active=True).first() if kimlik else None
         )
-        if request.kullanici is None and request.path != reverse("giris"):
+        if request.kullanici is None and request.path not in (reverse("giris"), reverse("kayit")):
             return redirect("giris")
         return self.get_response(request)
 

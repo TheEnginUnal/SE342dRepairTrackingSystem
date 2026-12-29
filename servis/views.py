@@ -7,14 +7,63 @@ from .models import Kullanici, ServisTalebi
 
 
 def giris(request):
-    """Demo kullanıcısı seçme ekranı."""
-    if request.method == "POST":
-        secilen = get_object_or_404(Kullanici, pk=request.POST.get("kullanici_id"), is_active=True)
-        request.session["kullanici_id"] = secilen.pk
+    """FR-11: Rol seçimli giriş sayfası."""
+    if request.kullanici and request.method == "GET":
         return redirect("talepler")
-    kullanicilar = Kullanici.objects.filter(is_active=True).order_by("user_id")
-    gruplar = [(ad, [k for k in kullanicilar if k.role == rol]) for rol, ad in Kullanici.ROLLER]
-    return render(request, "servis/giris.html", {"gruplar": gruplar})
+    rol = request.POST.get("rol") or request.GET.get("rol")
+    baglam = {
+        "roller": Kullanici.ROLLER,
+        "secili_rol": rol if rol in dict(Kullanici.ROLLER) else Kullanici.MUSTERI,
+        "demo_hesaplar": Kullanici.objects.filter(is_active=True).order_by("user_id"),
+    }
+    if request.method == "POST":
+        try:
+            secilen = services.giris_yap(request.POST.get("rol"), request.POST.get("eposta"))
+            request.session["kullanici_id"] = secilen.pk
+            return redirect("talepler")
+        except services.IslemHatasi as hata:
+            messages.error(request, str(hata))
+            baglam["girilen"] = request.POST
+    return render(request, "servis/giris.html", baglam)
+
+
+@require_POST
+def cikis(request):
+    request.session.flush()
+    return redirect("giris")
+
+
+def kayit(request):
+    """FR-12: Yeni müşteri kaydı."""
+    if request.kullanici:
+        return redirect("talepler")
+    baglam = {}
+    if request.method == "POST":
+        try:
+            yeni = services.musteri_kaydet(*[request.POST.get(a) for a in ("ad_soyad", "eposta", "telefon")])
+            request.session["kullanici_id"] = yeni.pk
+            messages.success(request, "Kaydınız açıldı. Talep verebilmek için cihazınızı ekleyin.")
+            return redirect("cihaz_yeni")
+        except services.IslemHatasi as hata:
+            messages.error(request, str(hata))
+            baglam["girilen"] = request.POST
+    return render(request, "servis/kayit.html", baglam)
+
+
+def cihaz_yeni(request):
+    """FR-12: Müşterinin cihaz eklemesi."""
+    baglam = {"turler": services.CIHAZ_TURLERI}
+    if request.method == "POST":
+        try:
+            cihaz = services.cihaz_ekle(
+                request.kullanici, *[request.POST.get(a) for a in ("tur", "marka", "model", "seri_no")]
+            )
+            messages.success(request, f"{cihaz} eklendi. Şimdi servis talebi açabilirsiniz.")
+            return redirect("talep_yeni")
+        except services.IslemHatasi as hata:
+            messages.error(request, str(hata))
+            baglam["girilen"] = request.POST
+    return render(request, "servis/cihaz_yeni.html", baglam)
 
 
 def _gorunen_talepler(kullanici):

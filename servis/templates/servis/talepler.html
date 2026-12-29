@@ -3,11 +3,10 @@
 <div class="bas"><h1>{% if kullanici.role == "CUSTOMER" %}Taleplerim{% elif kullanici.role == "TECHNICIAN" %}Bana atanan talepler{% else %}Tüm talepler{% endif %}</h1>{% block eylem %}{% if kullanici.role == "CUSTOMER" %}{% include "servis/yeni_dugme.html" %}{% endif %}{% endblock %}</div>
 {% if talepler %}
 <div class="kaydir"><table>
-<thead><tr><th>Kod</th><th>Müşteri</th><th>Cihaz</th><th>Teknisyen</th><th>Açılış</th><th>Durum</th></tr></thead>
+<thead><tr><th>Kod</th><th>Durum</th><th>Müşteri</th><th>Cihaz</th><th>Teknisyen</th><th>Açılış</th></tr></thead>
 <tbody>{% for t in talepler %}<tr>
-  <td><a href="{% url 'talep_detay' t.request_id %}">{{ t.request_code }}</a></td><td>{{ t.customer }}</td><td>{{ t.device }}</td>
-  <td>{{ t.assigned_technician|default_if_none:"—" }}</td><td>{{ t.opened_at|date:"d.m.Y H:i" }}</td>
-  <td><span class="durum {{ t.status }}">{{ t.get_status_display }}</span></td></tr>{% endfor %}</tbody>
+  <td><a href="{% url 'talep_detay' t.request_id %}">{{ t.request_code }}</a></td><td><span class="durum {{ t.status }}">{{ t.get_status_display }}</span></td><td>{{ t.customer }}</td><td>{{ t.device }}</td>
+  <td>{{ t.assigned_technician|default_if_none:"—" }}</td><td>{{ t.opened_at|date:"d.m.Y H:i" }}</td></tr>{% endfor %}</tbody>
 </table></div>
 {% else %}<p class="bos">Gösterilecek talep yok.</p>{% endif %}
 {% endblock %}

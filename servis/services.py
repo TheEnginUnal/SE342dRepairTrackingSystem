@@ -1,8 +1,11 @@
 """İş kuralları. Her işlem tek bir veritabanı işlemi (transaction) içinde yapılır;
 kurallar burada anlaşılır mesajla, ayrıca veritabanı kısıtlarıyla denetlenir."""
+import re
 from decimal import Decimal, InvalidOperation
 
-from django.db import connection, transaction
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
 from .models import Cihaz, Kullanici, Onarim, ServisTalebi, Teklif
@@ -34,10 +37,12 @@ def _durum_kontrol(talep, beklenen):
         )
 
 
-def _metin(deger, alan, en_az):
-    deger = (deger or "").strip()
+def _metin(deger, alan, en_az, en_cok=None):
+    deger = (deger or "").replace("\x00", "").strip()
     if len(deger) < en_az:
         raise IslemHatasi(f"{alan} en az {en_az} karakter olmalı (girilen: {len(deger)}).")
+    if en_cok and len(deger) > en_cok:
+        raise IslemHatasi(f"{alan} en fazla {en_cok} karakter olabilir (girilen: {len(deger)}).")
     return deger
 
 
@@ -150,3 +155,65 @@ def teklif_hazirla(teknisyen, talep_id, inceleme_notu, tutar, para_birimi, tahmi
     talep.status = "QUOTE_PENDING"
     talep.save()
     return teklif
+
+
+# --- FR-11: Rol seçimli giriş ------------------------------------------------
+def giris_yap(rol, eposta):
+    """Parola yoktur (demo). E-posta, seçilen role ait aktif bir kullanıcının olmalıdır."""
+    if rol not in dict(Kullanici.ROLLER):
+        raise IslemHatasi("Bir rol seçin.")
+    eposta = _metin(eposta, "E-posta", 1, 150)
+    kullanici = Kullanici.objects.filter(email__iexact=eposta, role=rol, is_active=True).first()
+    if kullanici is None:
+        raise IslemHatasi(f"Bu e-postayla kayıtlı bir {dict(Kullanici.ROLLER)[rol]} bulunamadı.")
+    return kullanici
+
+
+# --- FR-12: Müşteri kaydı ve cihaz ekleme ------------------------------------
+@transaction.atomic
+def musteri_kaydet(ad_soyad, eposta, telefon):
+    """Dışarıdan yalnızca CUSTOMER rolüyle kayıt açılır; personel hesapları veritabanında tanımlıdır."""
+    ad_soyad = _metin(ad_soyad, "Ad soyad", 3, 100)
+    eposta = _metin(eposta, "E-posta", 1, 150).lower()
+    try:
+        validate_email(eposta)
+    except ValidationError:
+        raise IslemHatasi("Geçerli bir e-posta adresi girin.") from None
+    telefon = _metin(telefon, "Telefon", 1, 20)
+    if not re.fullmatch(r"\+?[0-9 ()-]+", telefon) or not 10 <= len(re.sub(r"\D", "", telefon)) <= 15:
+        raise IslemHatasi("Geçerli bir telefon numarası girin (örnek: 0532 000 0000).")
+    if Kullanici.objects.filter(email__iexact=eposta).exists():
+        raise IslemHatasi("Bu e-posta zaten kayıtlı. Giriş yapmayı deneyin.")
+    try:
+        with transaction.atomic():
+            return Kullanici.objects.create(
+                full_name=ad_soyad,
+                email=eposta,
+                phone=telefon,
+                role=Kullanici.MUSTERI,
+                is_active=True,
+                created_at=timezone.now(),
+            )
+    except IntegrityError:
+        raise IslemHatasi("Bu e-posta zaten kayıtlı. Giriş yapmayı deneyin.") from None
+
+
+CIHAZ_TURLERI = [("Laptop", "Dizüstü bilgisayar"), ("Desktop", "Masaüstü bilgisayar"),
+                 ("Smartphone", "Akıllı telefon"), ("Tablet", "Tablet"), ("Other", "Diğer")]
+
+
+@transaction.atomic
+def cihaz_ekle(musteri, tur, marka, model, seri_no):
+    _rol_kontrol(musteri, Kullanici.MUSTERI)
+    if tur not in dict(CIHAZ_TURLERI):
+        raise IslemHatasi("Cihaz türünü listeden seçin.")
+    marka = _metin(marka, "Marka", 2, 50)
+    model = _metin(model, "Model", 1, 80)
+    seri_no = _metin(seri_no, "Seri numarası", 3, 80).upper()
+    try:
+        with transaction.atomic():
+            return Cihaz.objects.create(
+                customer=musteri, device_type=tur, brand=marka, model=model, serial_number=seri_no
+            )
+    except IntegrityError:
+        raise IslemHatasi("Bu seri numarasıyla kayıtlı bir cihaz var.") from None
