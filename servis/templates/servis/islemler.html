@@ -19,6 +19,17 @@
 <p class="soluk ipucu">Reddederseniz talep kapanır ve geri açılamaz.</p>
 {% elif kullanici.role == "CUSTOMER" and talep.status == "QUOTE_PENDING" and teklif.status == "ACCEPTED" %}
 <p class="soluk">Teklifi kabul ettiniz. Teknisyenin onarımı başlatması bekleniyor.</p>
+{% elif kullanici.role == "TECHNICIAN" and talep.status == "QUOTE_PENDING" and teklif.status == "ACCEPTED" %}
+<p>Müşteri teklifi kabul etti. Onarıma başlayabilirsiniz.</p>
+<form method="post" action="{% url 'onarim_baslat' talep.request_id %}">{% csrf_token %}<button class="dugme genis">Onarımı başlat</button></form>
+{% elif kullanici.role == "TECHNICIAN" and talep.status == "QUOTE_PENDING" %}
+<p class="soluk">Müşterinin teklif için karar vermesi bekleniyor.</p>
+{% elif kullanici.role == "TECHNICIAN" and talep.status == "IN_REPAIR" %}
+<form method="post" action="{% url 'onarim_tamamla' talep.request_id %}">{% csrf_token %}
+  <label for="yapilan_is">Yapılan iş</label>
+  <textarea id="yapilan_is" name="yapilan_is" required minlength="10">{{ onarim.work_notes|default_if_none:"" }}</textarea>
+  <button class="dugme genis">Onarımı tamamla</button>
+</form>
 {% elif talep.status == "REJECTED_CLOSED" %}
 <p class="soluk">Teklif reddedildiği için talep kapandı.{% if kullanici.role == "CUSTOMER" %} Yeniden hizmet almak için <a href="{% url 'talep_yeni' %}">yeni talep açın</a>.{% endif %}</p>
 {% else %}<p class="soluk">Bu talepte sizin yapacağınız bir işlem yok.</p>

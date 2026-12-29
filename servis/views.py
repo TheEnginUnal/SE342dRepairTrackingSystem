@@ -145,3 +145,18 @@ def kabul(request, talep_id):
 def reddet(request, talep_id):
     """FR-05"""
     return _islem_yap(request, talep_id, services.teklif_reddet, "Teklifi reddettiniz, talep kapatıldı.")
+
+
+@require_POST
+def onarim_baslat(request, talep_id):
+    """FR-06"""
+    return _islem_yap(request, talep_id, services.onarim_baslat, "Onarım başladı.")
+
+
+@require_POST
+def onarim_tamamla(request, talep_id):
+    """FR-06"""
+    return _islem_yap(
+        request, talep_id, services.onarim_tamamla, "Onarım tamamlandı, cihaz teslime hazır.",
+        request.POST.get("yapilan_is"),
+    )

@@ -193,6 +193,44 @@ def teklif_reddet(musteri, talep_id):
     return teklif
 
 
+# --- FR-06: Onarımı başlatma ve tamamlama ------------------------------------
+@transaction.atomic
+def onarim_baslat(teknisyen, talep_id):
+    _rol_kontrol(teknisyen, Kullanici.TEKNISYEN)
+    talep = _talebi_kilitle(talep_id)
+    _atanan_teknisyen_kontrol(teknisyen, talep)
+    _durum_kontrol(talep, "QUOTE_PENDING")
+    teklif = talep.teklifler.filter(status="ACCEPTED").first()
+    if teklif is None:
+        raise IslemHatasi("Müşteri teklifi kabul etmeden onarım başlatılamaz.")
+    onarim = Onarim.objects.create(
+        request=talep,
+        quote=teklif,
+        technician=teknisyen,
+        accepted_quote_status="ACCEPTED",
+        started_at=timezone.now(),
+    )
+    talep.status = "IN_REPAIR"
+    talep.save()
+    return onarim
+
+
+@transaction.atomic
+def onarim_tamamla(teknisyen, talep_id, yapilan_is):
+    _rol_kontrol(teknisyen, Kullanici.TEKNISYEN)
+    talep = _talebi_kilitle(talep_id)
+    _atanan_teknisyen_kontrol(teknisyen, talep)
+    _durum_kontrol(talep, "IN_REPAIR")
+    yapilan_is = _metin(yapilan_is, "Yapılan iş", 10)
+    onarim = Onarim.objects.select_for_update().get(request=talep)
+    onarim.work_notes = yapilan_is
+    onarim.completed_at = timezone.now()
+    onarim.save()
+    talep.status = "REPAIR_COMPLETED"
+    talep.save()
+    return onarim
+
+
 # --- FR-11: Rol seçimli giriş ------------------------------------------------
 def giris_yap(rol, eposta):
     """Parola yoktur (demo). E-posta, seçilen role ait aktif bir kullanıcının olmalıdır."""
