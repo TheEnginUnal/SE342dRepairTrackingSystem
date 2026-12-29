@@ -1,0 +1,32 @@
+{% extends "servis/temel.html" %}
+{% load l10n %}
+{% block baslik %}{{ talep.request_code }}{% endblock %}
+{% block icerik %}
+<div class="bas"><h1>{{ talep.request_code }}</h1><span class="durum {{ talep.status }}">{{ talep.get_status_display }}</span></div>
+<div class="iki">
+<div>
+<section class="kutu"><h2>Talep</h2><dl>
+  <dt>Müşteri</dt><dd>{{ talep.customer }}</dd>
+  <dt>Cihaz</dt><dd>{{ talep.device }} <small>{{ talep.device.serial_number }}</small></dd>
+  <dt>Arıza</dt><dd>{{ talep.issue_description }}</dd>
+  <dt>Açılış</dt><dd>{{ talep.opened_at|date:"d.m.Y H:i" }}</dd>
+  {% if talep.assigned_at %}<dt>Teknisyen</dt><dd>{{ talep.assigned_technician }}</dd>
+  <dt>Atama</dt><dd>{{ talep.assigned_at|date:"d.m.Y H:i" }} · {{ talep.assigned_by }}</dd>{% endif %}
+  {% if talep.delivered_at %}<dt>Teslim</dt><dd>{{ talep.delivered_at|date:"d.m.Y H:i" }}</dd>{% endif %}
+</dl></section>
+{% if teklif %}<section class="kutu"><h2>Fiyat teklifi</h2><dl>
+  <dt>Durum</dt><dd>{{ teklif.get_status_display }}{% if teklif.decided_at %} · {{ teklif.decided_at|date:"d.m.Y H:i" }}{% endif %}</dd>
+  <dt>Tutar</dt><dd><b>{{ teklif.amount }} {{ teklif.currency }}</b></dd>
+  <dt>Tahmini süre</dt><dd>{{ teklif.estimated_days }} gün</dd>
+  <dt>İnceleme notu</dt><dd>{{ teklif.inspection_notes }}</dd>
+  <dt>Hazırlayan</dt><dd>{{ teklif.prepared_by_technician }} · {{ teklif.created_at|date:"d.m.Y H:i" }}</dd>
+</dl></section>{% endif %}
+{% if onarim %}<section class="kutu"><h2>Onarım</h2><dl>
+  <dt>Başlangıç</dt><dd>{{ onarim.started_at|date:"d.m.Y H:i" }}</dd>
+  <dt>Bitiş</dt><dd>{% if onarim.completed_at %}{{ onarim.completed_at|date:"d.m.Y H:i" }}{% else %}Sürüyor{% endif %}</dd>
+  {% if onarim.work_notes %}<dt>Yapılan iş</dt><dd>{{ onarim.work_notes }}</dd>{% endif %}
+</dl></section>{% endif %}
+</div>
+<aside class="kutu islem"><h2>Sıradaki işlem</h2>{% include "servis/islemler.html" %}</aside>
+</div>
+{% endblock %}

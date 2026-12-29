@@ -1,0 +1,24 @@
+{% load static %}<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block baslik %}Talepler{% endblock %} · Teknik Servis Takip</title>
+<link rel="stylesheet" href="{% static 'servis/stil.css' %}">
+</head>
+<body>
+<header class="ust"><div class="ic">
+  <a class="marka" href="{% url 'talepler' %}">Teknik Servis Takip</a>
+  {% if kullanici %}
+  <nav>
+    <a href="{% url 'talepler' %}">Talepler</a>
+    {% block menu %}{% include "servis/menu.html" %}{% endblock %}
+  </nav>
+  <div class="kim"><span><b>{{ kullanici.full_name }}</b> {{ kullanici.get_role_display }}</span>
+    <a href="{% url 'giris' %}">Kullanıcı değiştir</a></div>
+  {% endif %}
+</div></header>
+<main class="ic">
+  {% for m in messages %}<p class="mesaj {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+  {% block icerik %}{% endblock %}
+</main>
+</body></html>

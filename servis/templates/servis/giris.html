@@ -1,0 +1,13 @@
+{% extends "servis/temel.html" %}
+{% block baslik %}Kullanıcı seç{% endblock %}
+{% block icerik %}
+<h1>Hangi kullanıcıyla devam edeceksiniz?</h1>
+<p class="soluk">Demo sürümünde parola yoktur. Yapabileceğiniz işlemler seçtiğiniz role göre değişir.</p>
+<form method="post" class="roller">{% csrf_token %}
+  {% for ad, liste in gruplar %}
+  <section><h2>{{ ad }}</h2>
+    {% for k in liste %}<button class="kisi" name="kullanici_id" value="{{ k.user_id }}"><b>{{ k.full_name }}</b>{% if k.specialization %}<small>{{ k.specialization }}</small>{% endif %}</button>{% endfor %}
+  </section>
+  {% endfor %}
+</form>
+{% endblock %}
