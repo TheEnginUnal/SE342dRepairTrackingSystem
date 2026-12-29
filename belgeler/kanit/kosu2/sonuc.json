@@ -1,0 +1,698 @@
+{
+ "kosu": "kosu2",
+ "surum": "c805595",
+ "testler": {
+  "T-01": {
+   "zaman": "29.12.2026 15:32:17",
+   "durum": "PASS",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "Ekrandaki mesaj",
+     "beklenen": "SRV-2026-0010 kodlu talep oluşturuldu.",
+     "gercek": "SRV-2026-0010 kodlu talep oluşturuldu.",
+     "gecti": true
+    },
+    {
+     "ad": "Ekrandaki durum",
+     "beklenen": "Açık",
+     "gercek": "Açık",
+     "gecti": true
+    },
+    {
+     "ad": "Talep kodu",
+     "beklenen": "SRV-2026-0010",
+     "gercek": "SRV-2026-0010",
+     "gecti": true
+    },
+    {
+     "ad": "Veritabanı durumu",
+     "beklenen": "OPEN",
+     "gercek": "OPEN",
+     "gecti": true
+    },
+    {
+     "ad": "Açılış zamanı dolu",
+     "beklenen": true,
+     "gercek": true,
+     "gecti": true
+    },
+    {
+     "ad": "Teknisyen boş",
+     "beklenen": true,
+     "gercek": true,
+     "gecti": true
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-01_1.png",
+     "aciklama": "Talep açıldıktan sonraki ekran"
+    }
+   ],
+   "db": [
+    [
+     {
+      "request_code": "SRV-2026-0010",
+      "status": "OPEN",
+      "issue_description": "Telefon şarj olmuyor",
+      "assigned_technician_id": "",
+      "opened_at": "2026-12-29 15:32:19.150645+03:00",
+      "delivered_at": ""
+     }
+    ]
+   ]
+  },
+  "T-02": {
+   "zaman": "29.12.2026 15:32:20",
+   "durum": "PASS",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "9 karakterde mesaj",
+     "beklenen": "Arıza açıklaması en az 10 karakter olmalı (girilen: 9).",
+     "gercek": "Arıza açıklaması en az 10 karakter olmalı (girilen: 9).",
+     "gecti": true
+    },
+    {
+     "ad": "9 karakterden sonra son talep",
+     "beklenen": "SRV-2026-0009",
+     "gercek": "SRV-2026-0009",
+     "gecti": true
+    },
+    {
+     "ad": "10 karakterde mesaj",
+     "beklenen": "SRV-2026-0010 kodlu talep oluşturuldu.",
+     "gercek": "SRV-2026-0010 kodlu talep oluşturuldu.",
+     "gecti": true
+    },
+    {
+     "ad": "10 karakterden sonra son talep",
+     "beklenen": "SRV-2026-0010",
+     "gercek": "SRV-2026-0010",
+     "gecti": true
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-02_1.png",
+     "aciklama": "(a) 9 karakter"
+    },
+    {
+     "dosya": "T-02_2.png",
+     "aciklama": "(b) 10 karakter"
+    }
+   ],
+   "db": [
+    [
+     {
+      "request_code": "SRV-2026-0009",
+      "status": "OPEN",
+      "issue_description": "Tablet charging port is loose; cable only charges at a specific angle.",
+      "assigned_technician_id": "",
+      "opened_at": "2026-12-08 17:05:00+03:00",
+      "delivered_at": ""
+     }
+    ],
+    [
+     {
+      "request_code": "SRV-2026-0010",
+      "status": "OPEN",
+      "issue_description": "1234567890",
+      "assigned_technician_id": "",
+      "opened_at": "2026-12-29 15:32:21.932370+03:00",
+      "delivered_at": ""
+     }
+    ]
+   ]
+  },
+  "T-03": {
+   "zaman": "29.12.2026 15:32:22",
+   "durum": "PASS",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "Ekrandaki mesaj",
+     "beklenen": "Tutar sıfırdan büyük olmalı.",
+     "gercek": "Tutar sıfırdan büyük olmalı.",
+     "gecti": true
+    },
+    {
+     "ad": "Ekrandaki durum",
+     "beklenen": "Teknisyene atandı",
+     "gercek": "Teknisyene atandı",
+     "gecti": true
+    },
+    {
+     "ad": "Veritabanı durumu",
+     "beklenen": "ASSIGNED",
+     "gercek": "ASSIGNED",
+     "gecti": true
+    },
+    {
+     "ad": "Teklif sayısı",
+     "beklenen": 0,
+     "gercek": 0,
+     "gecti": true
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-03_1.png",
+     "aciklama": "Tutar 0 ile gönderilen teklif"
+    }
+   ],
+   "db": [
+    [
+     {
+      "request_code": "SRV-2026-0005",
+      "status": "ASSIGNED",
+      "teklif_sayisi": "0"
+     }
+    ]
+   ]
+  },
+  "T-04": {
+   "zaman": "29.12.2026 15:32:23",
+   "durum": "PASS",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "Onarımı başlat butonu var mı",
+     "beklenen": false,
+     "gercek": false,
+     "gecti": true
+    },
+    {
+     "ad": "Adres açılınca dönülen sayfa",
+     "beklenen": "/talepler/8/",
+     "gercek": "/talepler/8/",
+     "gecti": true
+    },
+    {
+     "ad": "PostgreSQL'in reddettiği kısıt",
+     "beklenen": "fk_repair_accepted_quote",
+     "gercek": "fk_repair_accepted_quote",
+     "gecti": true
+    },
+    {
+     "ad": "Veritabanı durumu",
+     "beklenen": "QUOTE_PENDING",
+     "gercek": "QUOTE_PENDING",
+     "gecti": true
+    },
+    {
+     "ad": "Onarım sayısı",
+     "beklenen": 0,
+     "gercek": 0,
+     "gecti": true
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-04_1.png",
+     "aciklama": "Teknisyenin talep ekranı"
+    },
+    {
+     "dosya": "T-04_2.png",
+     "aciklama": "Onarım adresi açıldıktan sonra"
+    }
+   ],
+   "db": [
+    [
+     {
+      "PostgreSQL hatası": "insert or update on table \"repairs\" violates foreign key constraint \"fk_repair_accepted_quote\""
+     }
+    ],
+    [
+     {
+      "request_code": "SRV-2026-0008",
+      "status": "QUOTE_PENDING",
+      "onarim_sayisi": "0"
+     }
+    ]
+   ]
+  },
+  "T-05": {
+   "zaman": "29.12.2026 15:32:25",
+   "durum": "PASS",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "1. adım durumu",
+     "beklenen": "Açık",
+     "gercek": "Açık",
+     "gecti": true
+    },
+    {
+     "ad": "2. adım durumu",
+     "beklenen": "Teknisyene atandı",
+     "gercek": "Teknisyene atandı",
+     "gecti": true
+    },
+    {
+     "ad": "3. adım durumu",
+     "beklenen": "Teklif aşamasında",
+     "gercek": "Teklif aşamasında",
+     "gecti": true
+    },
+    {
+     "ad": "4. adım durumu",
+     "beklenen": "Teklif aşamasında",
+     "gercek": "Teklif aşamasında",
+     "gecti": true
+    },
+    {
+     "ad": "4. adım teklif durumu",
+     "beklenen": "ACCEPTED",
+     "gercek": "ACCEPTED",
+     "gecti": true
+    },
+    {
+     "ad": "5. adım durumu",
+     "beklenen": "Onarımda",
+     "gercek": "Onarımda",
+     "gecti": true
+    },
+    {
+     "ad": "6. adım durumu",
+     "beklenen": "Onarım tamamlandı",
+     "gercek": "Onarım tamamlandı",
+     "gecti": true
+    },
+    {
+     "ad": "7. adım durumu",
+     "beklenen": "Teslim edildi",
+     "gercek": "Teslim edildi",
+     "gecti": true
+    },
+    {
+     "ad": "Veritabanı durumu",
+     "beklenen": "DELIVERED",
+     "gercek": "DELIVERED",
+     "gecti": true
+    },
+    {
+     "ad": "Teslim zamanı dolu",
+     "beklenen": true,
+     "gercek": true,
+     "gecti": true
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-05_1.png",
+     "aciklama": "Talep açıldı"
+    },
+    {
+     "dosya": "T-05_2.png",
+     "aciklama": "Müşteri teklifi kabul etti"
+    },
+    {
+     "dosya": "T-05_3.png",
+     "aciklama": "Cihaz teslim edildi"
+    }
+   ],
+   "db": [
+    [
+     {
+      "request_code": "SRV-2026-0010",
+      "status": "DELIVERED",
+      "issue_description": "Batarya hızlı bitiyor",
+      "assigned_technician_id": "8",
+      "opened_at": "2026-12-29 15:32:26.004345+03:00",
+      "delivered_at": "2026-12-29 15:32:30.903352+03:00"
+     }
+    ]
+   ]
+  },
+  "T-06": {
+   "zaman": "29.12.2026 15:32:31",
+   "durum": "PASS",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "Açık talepler",
+     "beklenen": [
+      "0003",
+      "0006",
+      "0004",
+      "0005"
+     ],
+     "gercek": [
+      "0003",
+      "0006",
+      "0004",
+      "0005"
+     ],
+     "gecti": true
+    },
+    {
+     "ad": "Bekleyen teklifler",
+     "beklenen": [
+      "0004",
+      "0007",
+      "0008"
+     ],
+     "gercek": [
+      "0004",
+      "0007",
+      "0008"
+     ],
+     "gecti": true
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-06_1.png",
+     "aciklama": "Açık talepler"
+    },
+    {
+     "dosya": "T-06_2.png",
+     "aciklama": "Karar bekleyen teklifler"
+    }
+   ],
+   "db": []
+  },
+  "T-07": {
+   "zaman": "29.12.2026 15:32:33",
+   "durum": "PASS",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "Ekrandaki durum",
+     "beklenen": "Reddedildi, kapandı",
+     "gercek": "Reddedildi, kapandı",
+     "gecti": true
+    },
+    {
+     "ad": "Onarımı başlat butonu var mı",
+     "beklenen": false,
+     "gercek": false,
+     "gecti": true
+    },
+    {
+     "ad": "Talep durumu",
+     "beklenen": "REJECTED_CLOSED",
+     "gercek": "REJECTED_CLOSED",
+     "gecti": true
+    },
+    {
+     "ad": "Teklif durumu",
+     "beklenen": "REJECTED",
+     "gercek": "REJECTED",
+     "gecti": true
+    },
+    {
+     "ad": "Karar zamanı dolu",
+     "beklenen": true,
+     "gercek": true,
+     "gecti": true
+    },
+    {
+     "ad": "Onarım sayısı",
+     "beklenen": 0,
+     "gercek": 0,
+     "gecti": true
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-07_1.png",
+     "aciklama": "Müşteri teklifi reddetti"
+    },
+    {
+     "dosya": "T-07_2.png",
+     "aciklama": "Teknisyenin ekranı"
+    }
+   ],
+   "db": [
+    [
+     {
+      "request_code": "SRV-2026-0007",
+      "talep": "REJECTED_CLOSED",
+      "teklif": "REJECTED",
+      "decided_at": "2026-12-29 15:32:33.728796+03:00",
+      "onarim_sayisi": "0"
+     }
+    ]
+   ]
+  },
+  "T-08": {
+   "zaman": "29.12.2026 15:32:35",
+   "durum": "PASS",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "Uyarı satırları",
+     "beklenen": [
+      [
+       "0003",
+       "Son tarih: 04.12.2026",
+       "25 gün gecikti"
+      ]
+     ],
+     "gercek": [
+      [
+       "0003",
+       "Son tarih: 04.12.2026",
+       "25 gün gecikti"
+      ]
+     ],
+     "gecti": true
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-08_1.png",
+     "aciklama": "Koordinatörün Açık işler ekranı"
+    }
+   ],
+   "db": []
+  },
+  "T-09": {
+   "zaman": "29.12.2026 15:32:35",
+   "durum": "PASS",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "(a) Uyarı satırları",
+     "beklenen": [],
+     "gercek": [],
+     "gecti": true
+    },
+    {
+     "ad": "(b) Uyarı satırları",
+     "beklenen": [
+      [
+       "0003",
+       "Son tarih: 28.12.2026",
+       "1 gün gecikti"
+      ]
+     ],
+     "gercek": [
+      [
+       "0003",
+       "Son tarih: 28.12.2026",
+       "1 gün gecikti"
+      ]
+     ],
+     "gecti": true
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-09_1.png",
+     "aciklama": "(a) Son tarih bugün"
+    },
+    {
+     "dosya": "T-09_2.png",
+     "aciklama": "(b) Son tarih dün"
+    }
+   ],
+   "db": []
+  },
+  "T-10": {
+   "zaman": "29.12.2026 15:32:37",
+   "durum": "PASS",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "Uyarıdaki 0001, 0004, 0006",
+     "beklenen": [],
+     "gercek": [],
+     "gecti": true
+    },
+    {
+     "ad": "Uyarı kutusu çalışıyor (0003 var)",
+     "beklenen": true,
+     "gercek": true,
+     "gecti": true
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-10_1.png",
+     "aciklama": "Uyarıda yalnızca 0003 var"
+    }
+   ],
+   "db": []
+  },
+  "T-11": {
+   "zaman": "29.12.2026 15:32:38",
+   "durum": "PASS",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "Önce uyarıdaki kodlar",
+     "beklenen": [
+      "0003"
+     ],
+     "gercek": [
+      "0003"
+     ],
+     "gecti": true
+    },
+    {
+     "ad": "Talep durumu",
+     "beklenen": "Onarım tamamlandı",
+     "gercek": "Onarım tamamlandı",
+     "gecti": true
+    },
+    {
+     "ad": "Uyarı kutusu sayısı",
+     "beklenen": 0,
+     "gercek": 0,
+     "gecti": true
+    },
+    {
+     "ad": "Veritabanı durumu",
+     "beklenen": "REPAIR_COMPLETED",
+     "gercek": "REPAIR_COMPLETED",
+     "gecti": true
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-11_1.png",
+     "aciklama": "Onarım tamamlanmadan önce"
+    },
+    {
+     "dosya": "T-11_2.png",
+     "aciklama": "Onarım tamamlandıktan sonra"
+    }
+   ],
+   "db": [
+    [
+     {
+      "request_code": "SRV-2026-0003",
+      "status": "REPAIR_COMPLETED",
+      "completed_at": "2026-12-29 15:32:39.851933+03:00",
+      "work_notes": "Fan değiştirildi, test edildi"
+     }
+    ]
+   ]
+  },
+  "T-12": {
+   "zaman": "29.12.2026 15:32:40",
+   "durum": "PASS",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "Selin ana sayfada gördüğü",
+     "beklenen": [
+      "0003"
+     ],
+     "gercek": [
+      "0003"
+     ],
+     "gecti": true
+    },
+    {
+     "ad": "Burak ana sayfada gördüğü",
+     "beklenen": [
+      "0003"
+     ],
+     "gercek": [
+      "0003"
+     ],
+     "gecti": true
+    },
+    {
+     "ad": "Deniz ana sayfada gördüğü",
+     "beklenen": [],
+     "gercek": [],
+     "gecti": true
+    },
+    {
+     "ad": "Mehmet ana sayfada gördüğü",
+     "beklenen": [],
+     "gercek": [],
+     "gecti": true
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-12_1.png",
+     "aciklama": "Selin: uyarı var"
+    },
+    {
+     "dosya": "T-12_2.png",
+     "aciklama": "Burak: uyarı var"
+    },
+    {
+     "dosya": "T-12_3.png",
+     "aciklama": "Deniz: uyarı yok"
+    },
+    {
+     "dosya": "T-12_4.png",
+     "aciklama": "Mehmet: uyarı yok"
+    }
+   ],
+   "db": []
+  },
+  "T-13": {
+   "zaman": "29.12.2026 15:32:43",
+   "durum": "PASS",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "(a) Uyarı satırları",
+     "beklenen": [],
+     "gercek": [],
+     "gecti": true
+    },
+    {
+     "ad": "(b) Uyarı satırları",
+     "beklenen": [
+      [
+       "0003",
+       "Son tarih: 28.12.2026",
+       "1 gün gecikti"
+      ]
+     ],
+     "gercek": [
+      [
+       "0003",
+       "Son tarih: 28.12.2026",
+       "1 gün gecikti"
+      ]
+     ],
+     "gecti": true
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-13_1.png",
+     "aciklama": "(a) Son tarih bugün"
+    },
+    {
+     "dosya": "T-13_2.png",
+     "aciklama": "(b) Son tarih dün"
+    }
+   ],
+   "db": []
+  }
+ },
+ "tarayici": "Google Chrome 159.0.8154.113"
+}
