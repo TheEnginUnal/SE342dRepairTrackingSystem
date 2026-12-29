@@ -32,3 +32,5 @@ input,select,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid 
 .ek{display:inline-block;margin-top:6px;font-size:14px}
 .dar{max-width:620px}
 .ipucu{font-size:14px;margin:8px 0 0}.ret{margin-top:10px}
+.secim{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}.secim label{margin:0}.secim select{width:auto}.secim .dugme{margin:0;padding:9px 16px}
+.liste-bas{font-size:20px;margin:0 0 12px}.liste-bas span{color:var(--soluk);font-weight:400}

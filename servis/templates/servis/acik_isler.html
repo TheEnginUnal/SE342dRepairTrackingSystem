@@ -1,0 +1,25 @@
+{% extends "servis/temel.html" %}
+{% block baslik %}Açık işler{% endblock %}
+{% block icerik %}
+<div class="bas"><h1>Açık işler</h1></div>
+{% if teknisyenler %}<form class="secim">
+  <label for="teknisyen">Teknisyen</label>
+  <select id="teknisyen" name="teknisyen">{% for t in teknisyenler %}<option value="{{ t.user_id }}"{% if t == secili %} selected{% endif %}>{{ t.full_name }}</option>{% endfor %}</select>
+  <button class="dugme">Göster</button>
+</form>{% endif %}
+<h2 class="liste-bas">{% if secili %}{{ secili }}: {% endif %}açık talepler <span>({{ talepler|length }})</span></h2>
+{% if talepler %}<div class="kaydir"><table>
+<thead><tr><th>Kod</th><th>Durum</th><th>Müşteri</th><th>Cihaz</th><th>Açılış</th><th>Atama</th></tr></thead>
+<tbody>{% for t in talepler %}<tr>
+  <td><a href="{% url 'talep_detay' t.request_id %}">{{ t.request_code }}</a></td><td><span class="durum {{ t.status }}">{{ t.get_status_display }}</span></td>
+  <td>{{ t.customer }}</td><td>{{ t.device }}</td><td>{{ t.opened_at|date:"d.m.Y H:i" }}</td><td>{{ t.assigned_at|date:"d.m.Y H:i" }}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="bos">Açık talep yok.</p>{% endif %}
+<h2 class="liste-bas">Müşteri kararı bekleyen teklifler <span>({{ teklifler|length }})</span></h2>
+{% if teklifler %}<div class="kaydir"><table>
+<thead><tr><th>Kod</th><th class="sayi">Tutar</th><th>Müşteri</th><th>Telefon</th><th>Cihaz</th><th>Hazırlayan</th><th class="sayi">Tahmini gün</th><th>Teklif tarihi</th></tr></thead>
+<tbody>{% for q in teklifler %}<tr>
+  <td><a href="{% url 'talep_detay' q.request_id %}">{{ q.request.request_code }}</a></td><td class="sayi">{{ q.amount }} {{ q.currency }}</td>
+  <td>{{ q.request.customer }}</td><td>{{ q.request.customer.phone }}</td><td>{{ q.request.device }}</td><td>{{ q.prepared_by_technician }}</td>
+  <td class="sayi">{{ q.estimated_days }}</td><td>{{ q.created_at|date:"d.m.Y H:i" }}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="bos">Karar bekleyen teklif yok.</p>{% endif %}
+{% endblock %}

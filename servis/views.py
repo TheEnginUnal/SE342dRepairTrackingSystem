@@ -166,3 +166,25 @@ def onarim_tamamla(request, talep_id):
 def teslim(request, talep_id):
     """FR-07"""
     return _islem_yap(request, talep_id, services.teslim_et, "Cihaz müşteriye teslim edildi, talep kapandı.")
+
+
+def acik_isler(request):
+    """FR-08: Koordinatör teknisyen seçer ve tüm bekleyen teklifleri görür;
+    teknisyen yalnızca kendi işlerini görür."""
+    kullanici = request.kullanici
+    if kullanici.role == Kullanici.MUSTERI:
+        messages.error(request, "Açık işler sayfasını yalnızca servis personeli görebilir.")
+        return redirect("talepler")
+    if kullanici.role == Kullanici.TEKNISYEN:
+        baglam = {"secili": kullanici, "teklifler": services.bekleyen_teklifler(kullanici)}
+    else:
+        teknisyenler = list(Kullanici.objects.filter(role=Kullanici.TEKNISYEN).order_by("user_id"))
+        istenen = request.GET.get("teknisyen")
+        secili = next((t for t in teknisyenler if str(t.pk) == istenen), None)
+        if istenen and secili is None:
+            messages.error(request, "Seçilen teknisyen bulunamadı.")
+        elif secili is None and teknisyenler:
+            secili = teknisyenler[0]
+        baglam = {"teknisyenler": teknisyenler, "secili": secili, "teklifler": services.bekleyen_teklifler()}
+    baglam["talepler"] = services.acik_talepler(baglam["secili"]) if baglam["secili"] else []
+    return render(request, "servis/acik_isler.html", baglam)

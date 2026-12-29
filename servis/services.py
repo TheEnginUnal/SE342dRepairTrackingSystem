@@ -243,6 +243,27 @@ def teslim_et(koordinator, talep_id):
     return talep
 
 
+# --- FR-08: Açık talepler ve bekleyen teklifler ------------------------------
+def acik_talepler(teknisyen):
+    """03_queries.sql Sorgu 1: teknisyene atanmış, kapanmamış talepler (eskiden yeniye)."""
+    return (
+        ServisTalebi.objects.select_related("customer", "device")
+        .filter(assigned_technician=teknisyen)
+        .exclude(status__in=ServisTalebi.KAPALI_DURUMLAR)
+        .order_by("opened_at")
+    )
+
+
+def bekleyen_teklifler(teknisyen=None):
+    """03_queries.sql Sorgu 2: müşteri kararı bekleyen teklifler (eskiden yeniye)."""
+    teklifler = Teklif.objects.select_related(
+        "request__customer", "request__device", "prepared_by_technician"
+    ).filter(status="PENDING")
+    if teknisyen is not None:
+        teklifler = teklifler.filter(request__assigned_technician=teknisyen)
+    return teklifler.order_by("created_at")
+
+
 # --- FR-11: Rol seçimli giriş ------------------------------------------------
 def giris_yap(rol, eposta):
     """Parola yoktur (demo). E-posta, seçilen role ait aktif bir kullanıcının olmalıdır."""
