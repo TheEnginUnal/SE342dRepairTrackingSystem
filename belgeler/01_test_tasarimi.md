@@ -38,13 +38,16 @@ metni mevcut arayüzden alınmıştır. Geliştirme sırasında yapılan denemel
 | **T-11** | FR-10, FR-06 | Entegrasyon | T-08 uyarısı görünüyor; Burak Aydin giriş yapmış | Yapılan iş: `Fan değiştirildi, test edildi`; bugün = 29.12.2026 | 1. `SRV-2026-0003` onarımını tamamla. 2. Açık işler'i yeniden aç. | Talep `REPAIR_COMPLETED` olur, uyarı kalkar; geciken onarım kalmadığı için uyarı kutusu hiç görünmez. |
 | **T-12** | FR-10 | Negatif (yetki) | T-08 ile aynı | Kullanıcılar: Selin, Burak, Deniz, Mehmet; bugün = 29.12.2026 | 1. Her kullanıcıyla kendi ana sayfasını aç. | Koordinatör Selin ve talebin teknisyeni Burak uyarıyı görür. Başka teknisyen Deniz ve müşteri Mehmet görmez. |
 | **T-13** | FR-09 | Sınır değer (gece yarısı) | T-09 ile aynı | Onarım başlangıcı Türkiye saatiyle (a) 2 gün önce 00:30, (b) 3 gün önce 00:30 (UTC'de bir önceki gün 21:30) | 1. (a) hazırlığını çalıştır, Açık işler'i aç. 2. (b) hazırlığıyla tekrarla. | Başlangıç günü Türkiye saatine göre sayılır. (a) Son tarih bugün, uyarı yok. (b) Son tarih dün, gecikme 1 gün. |
+| **T-14** | FR-09, FR-10 | Negatif, regresyon | `SRV-2026-0003` onarımı gecikmiş, uyarıda görünüyor | Talep SQL ile `DELIVERED` yapılır, `completed_at` boş kalır | 1. Hazırlık SQL'ini çalıştır. 2. Selin Arslan ile Açık işler'i aç. | Teslim edilmiş talep uyarıda görünmez. |
+
+**Not:** T-14 ilk tasarımda yoktu. Statik incelemedeki K-03 bulgusundan sonra, düzeltmeden önce eklendi.
 
 ## Kapsam
 
 | Tür | Testler |
 |---|---|
 | Normal | T-01, T-06, T-07, T-08 |
-| Negatif | T-03, T-04, T-10, T-12 |
+| Negatif | T-03, T-04, T-10, T-12, T-14 |
 | Sınır değer | T-02, T-09, T-13 |
 | Entegrasyon | T-04, T-05, T-11 |
 | Regresyon | T-01–T-07 (modülden önce ve sonra) |

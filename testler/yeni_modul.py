@@ -1,7 +1,8 @@
-"""T-08–T-13: geciken onarım uyarısı (FR-09, FR-10).
+"""T-08–T-14: geciken onarım uyarısı (FR-09, FR-10). T-14 statik incelemedeki K-03 bulgusu için eklendi.
 
 Kullanım: python testler/yeni_modul.py            (yalnızca yeni modül)
-          python testler/yeni_modul.py kosu2 hepsi (T-01–T-13)
+          python testler/yeni_modul.py kosu2 hepsi (T-01–T-14)
+          python testler/yeni_modul.py deneme T-14 (tek test)
 """
 import sys
 from datetime import date
@@ -85,9 +86,25 @@ def t13(t):
     _son_gun(t, "00:30")
 
 
-TESTLER = [("T-08", t08), ("T-09", t09), ("T-10", t10), ("T-11", t11), ("T-12", t12), ("T-13", t13)]
+def t14(t):
+    t.giris("Selin")
+    t.ac("/acik-isler/")
+    t.kontrol("Hazırlıktan önce uyarıdaki kodlar", ["0003"], [s[0] for s in uyari(t)])
+    sorgu("UPDATE service_requests SET status = 'DELIVERED', delivered_at = now() WHERE request_id = 3")
+    v = t.veri("SELECT sr.request_code, sr.status, r.completed_at "
+               "FROM service_requests sr JOIN repairs r USING (request_id) WHERE sr.request_id = 3")[0]
+    t.kontrol("Talep teslim edildi, onarım bitişi boş", ("DELIVERED", None), (v["status"], v["completed_at"]))
+    t.ac("/acik-isler/")
+    t.goruntu("Talep teslim edildikten sonra Açık işler")
+    t.kontrol("Uyarıdaki kodlar", [], [s[0] for s in uyari(t)])
+
+
+TESTLER = [("T-08", t08), ("T-09", t09), ("T-10", t10), ("T-11", t11), ("T-12", t12), ("T-13", t13), ("T-14", t14)]
 
 if __name__ == "__main__":
-    secilen = MEVCUT + TESTLER if "hepsi" in sys.argv[2:] else TESTLER
+    istek = sys.argv[2:]
+    secilen = MEVCUT + TESTLER if istek else TESTLER
+    if istek and "hepsi" not in istek:
+        secilen = [x for x in secilen if x[0] in istek]
     kayit = kostur(secilen, sys.argv[1] if len(sys.argv) > 1 else "deneme")
     sys.exit(any(x["durum"] != "PASS" for x in kayit["testler"].values()))
