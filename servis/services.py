@@ -79,3 +79,22 @@ def talep_olustur(musteri, cihaz_id, aciklama):
         status="OPEN",
         opened_at=simdi,
     )
+
+
+# --- FR-02: Teknisyene atama -------------------------------------------------
+@transaction.atomic
+def teknisyen_ata(koordinator, talep_id, teknisyen_id):
+    _rol_kontrol(koordinator, Kullanici.KOORDINATOR)
+    talep = _talebi_kilitle(talep_id)
+    _durum_kontrol(talep, "OPEN")
+    teknisyen = Kullanici.objects.filter(
+        pk=_tam_sayi(teknisyen_id, "Teknisyen"), role=Kullanici.TEKNISYEN, is_active=True
+    ).first()
+    if teknisyen is None:
+        raise IslemHatasi("Talep yalnızca aktif bir teknisyene atanabilir.")
+    talep.assigned_by = koordinator
+    talep.assigned_technician = teknisyen
+    talep.assigned_at = timezone.now()
+    talep.status = "ASSIGNED"
+    talep.save()
+    return talep

@@ -7,4 +7,5 @@ urlpatterns = [
     path("giris/", views.giris, name="giris"),
     path("talepler/yeni/", views.talep_yeni, name="talep_yeni"),
     path("talepler/<int:talep_id>/", views.talep_detay, name="talep_detay"),
+    path("talepler/<int:talep_id>/ata/", views.ata, name="ata"),
 ]

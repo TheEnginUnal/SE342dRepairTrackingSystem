@@ -47,6 +47,7 @@ def talep_detay(request, talep_id):
         "talep": talep,
         "teklif": talep.teklifler.select_related("prepared_by_technician").order_by("-created_at").first(),
         "onarim": getattr(talep, "onarim", None),
+        "teknisyenler": Kullanici.objects.filter(role=Kullanici.TEKNISYEN, is_active=True).order_by("user_id"),
     }
     return render(request, "servis/talep_detay.html", baglam)
 
@@ -65,3 +66,12 @@ def talep_yeni(request):
             messages.error(request, str(hata))
             baglam["girilen"] = request.POST
     return render(request, "servis/talep_yeni.html", baglam)
+
+
+@require_POST
+def ata(request, talep_id):
+    """FR-02"""
+    return _islem_yap(
+        request, talep_id, services.teknisyen_ata, "Talep teknisyene atandı.",
+        request.POST.get("teknisyen"),
+    )

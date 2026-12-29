@@ -1,1 +1,8 @@
-<p class="soluk">Bu talepte sizin yapacağınız bir işlem yok.</p>
+{% if kullanici.role == "SERVICE_COORDINATOR" and talep.status == "OPEN" %}
+<form method="post" action="{% url 'ata' talep.request_id %}">{% csrf_token %}
+  <label for="teknisyen">Teknisyen</label>
+  <select id="teknisyen" name="teknisyen">{% for t in teknisyenler %}<option value="{{ t.user_id }}">{{ t.full_name }} ({{ t.specialization }})</option>{% endfor %}</select>
+  <button class="dugme">Teknisyene ata</button>
+</form>
+{% else %}<p class="soluk">Bu talepte sizin yapacağınız bir işlem yok.</p>
+{% endif %}
