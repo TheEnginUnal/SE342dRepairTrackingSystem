@@ -44,3 +44,11 @@ input,select,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid 
 main{padding:28px 28px 60px;width:100%;max-width:1160px}.yalin main{margin:0 auto}.tel{display:block;white-space:nowrap;font-size:13px}
 @media(max-width:1000px){.govde{grid-template-columns:172px minmax(0,1fr)}.yan{padding:16px 8px}main{padding:24px 16px 48px}.kaydir{font-size:14px}.kaydir .durum{font-size:13px;padding:2px 7px}th{font-size:13px}th,td{padding:10px 6px}th:first-child,td:first-child{padding-left:12px}}
 @media(max-width:640px){.ust{padding:8px 14px}.marka{font-size:18px}.kim{display:none}.govde{display:block;min-height:0}.yan{flex-direction:row;border-right:0;border-bottom:1px solid var(--cizgi);padding:6px 10px}.yan a{flex:1;justify-content:center;font-size:15px}dl{grid-template-columns:105px 1fr}}
+.liste{border-color:#a9cbb6;border-radius:10px;box-shadow:0 2px 10px rgba(18,61,41,.08)}
+.liste th{background:var(--ana);color:#fff;border-bottom:0;padding-top:12px;padding-bottom:12px}.liste th+th{border-left:1px solid #3d8260}
+.liste td{border-bottom:1px solid #cfe2d6}.liste td+td{border-left:1px dashed #d3e4d9}
+.liste tbody tr:nth-child(even){background:#f3f9f5}.liste tbody tr:hover{background:var(--acik)}
+.kod{display:inline-block;padding:3px 8px;border:1px solid #a9cbb6;border-radius:6px;background:#fff;color:var(--koyu);font-weight:600;font-size:.93em;text-decoration:none;font-variant-numeric:tabular-nums}.kod:hover{background:var(--ana);border-color:var(--ana);color:#fff}
+.tarih{white-space:nowrap;font-variant-numeric:tabular-nums}.tarih small{display:block;font-size:13px}
+@media(min-width:641px) and (max-width:760px){.govde{grid-template-columns:92px minmax(0,1fr)}.yan{padding:12px 6px}.yan a{flex-direction:column;justify-content:center;gap:4px;padding:8px 4px;font-size:13px;line-height:1.2;text-align:center}main{padding:20px 12px 48px}}
+@media(max-width:760px){.kaydir .durum{white-space:normal}.kod{padding:2px 5px}.liste th:first-child,.liste td:first-child{padding-left:8px}}
