@@ -1,6 +1,7 @@
 {% extends "servis/temel.html" %}
 {% block icerik %}
 <div class="bas"><h1>{% if kullanici.role == "CUSTOMER" %}Taleplerim{% elif kullanici.role == "TECHNICIAN" %}Bana atanan talepler{% else %}Tüm talepler{% endif %}</h1></div>
+{% include "servis/geciken_uyari.html" %}
 {% if talepler %}
 <div class="kaydir liste"><table>
 <thead><tr><th>Kod</th><th>Durum</th>{% if kullanici.role != "CUSTOMER" %}<th>Müşteri</th>{% endif %}<th>Cihaz</th>{% if kullanici.role != "TECHNICIAN" %}<th>Teknisyen</th>{% endif %}<th>Açılış</th></tr></thead>

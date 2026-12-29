@@ -1,6 +1,7 @@
 """İş kuralları. Her işlem tek bir veritabanı işlemi (transaction) içinde yapılır;
 kurallar burada anlaşılır mesajla, ayrıca veritabanı kısıtlarıyla denetlenir."""
 import re
+from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
@@ -262,6 +263,32 @@ def bekleyen_teklifler(teknisyen=None):
     if teknisyen is not None:
         teklifler = teklifler.filter(request__assigned_technician=teknisyen)
     return teklifler.order_by("created_at")
+
+
+# --- FR-09, FR-10: Geciken onarım uyarısı ------------------------------------
+def geciken_onarimlar(kullanici, bugun=None):
+    """Son tarih = onarımın başladığı gün (Türkiye saati) + kabul edilen teklifteki tahmini gün.
+
+    Bugün son tarihi geçmişse ve onarım bitmemişse onarım gecikmiştir; son günün kendisi gecikme değildir.
+    Koordinatör hepsini, teknisyen kendisine atananları görür; müşteriye uyarı gösterilmez.
+    Sonuç saklanmaz, her sayfa açılışında güncel kayıtlardan yeniden hesaplanır.
+    """
+    if kullanici.role == Kullanici.MUSTERI:
+        return []
+    bugun = bugun or timezone.localdate()
+    onarimlar = Onarim.objects.select_related("request__device", "request__assigned_technician", "quote").filter(
+        completed_at__isnull=True
+    )
+    if kullanici.role == Kullanici.TEKNISYEN:
+        onarimlar = onarimlar.filter(request__assigned_technician=kullanici)
+    gecikenler = []
+    for onarim in onarimlar:
+        gecen_gun = (bugun - timezone.localdate(onarim.started_at)).days
+        onarim.gecikme_gun = gecen_gun - onarim.quote.estimated_days
+        if onarim.gecikme_gun > 0:
+            onarim.son_tarih = bugun - timedelta(days=onarim.gecikme_gun)
+            gecikenler.append(onarim)
+    return sorted(gecikenler, key=lambda o: (-o.gecikme_gun, o.request.request_code))
 
 
 # --- FR-11: Rol seçimli giriş ------------------------------------------------

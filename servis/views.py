@@ -79,7 +79,10 @@ def _gorunen_talepler(kullanici):
 
 
 def talepler(request):
-    return render(request, "servis/talepler.html", {"talepler": _gorunen_talepler(request.kullanici)})
+    return render(request, "servis/talepler.html", {
+        "talepler": _gorunen_talepler(request.kullanici),
+        "gecikenler": services.geciken_onarimlar(request.kullanici),
+    })
 
 
 def talep_islemi(gorunum):
@@ -213,4 +216,5 @@ def acik_isler(request):
             secili = teknisyenler[0]
         baglam = {"teknisyenler": teknisyenler, "secili": secili, "teklifler": services.bekleyen_teklifler()}
     baglam["talepler"] = services.acik_talepler(baglam["secili"]) if baglam["secili"] else []
+    baglam["gecikenler"] = services.geciken_onarimlar(kullanici)
     return render(request, "servis/acik_isler.html", baglam)

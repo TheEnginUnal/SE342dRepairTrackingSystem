@@ -52,3 +52,5 @@ main{padding:28px 28px 60px;width:100%;max-width:1160px}.yalin main{margin:0 aut
 .tarih{white-space:nowrap;font-variant-numeric:tabular-nums}.tarih small{display:block;font-size:13px}
 @media(min-width:641px) and (max-width:760px){.govde{grid-template-columns:92px minmax(0,1fr)}.yan{padding:12px 6px}.yan a{flex-direction:column;justify-content:center;gap:4px;padding:8px 4px;font-size:13px;line-height:1.2;text-align:center}main{padding:20px 12px 48px}}
 @media(max-width:760px){.kaydir .durum{white-space:normal}.kod{padding:2px 5px}.liste th:first-child,.liste td:first-child{padding-left:8px}}
+.uyari{background:#fff6e3;border:1px solid #dfb768;border-radius:8px;padding:16px 20px;margin-bottom:24px}.uyari h2{color:#74480a;margin-bottom:8px}.uyari h2 span{font-weight:400}
+.uyari ul{list-style:none;margin:0;padding:0}.uyari li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:10px 0}.uyari li+li{border-top:1px dashed #dfb768}.uyari-is{flex:1;min-width:180px}.uyari-is small{display:block}.uyari strong{color:var(--kirmizi)}

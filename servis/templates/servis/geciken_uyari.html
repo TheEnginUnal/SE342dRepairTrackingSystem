@@ -1,0 +1,8 @@
+{% if gecikenler %}<section class="uyari" aria-labelledby="uyari-bas">
+<h2 id="uyari-bas">Geciken onarımlar <span>({{ gecikenler|length }})</span></h2>
+<ul>{% for o in gecikenler %}<li>
+  <a class="kod" href="{% url 'talep_detay' o.request_id %}">{{ o.request.request_code }}</a>
+  <span class="uyari-is">{{ o.request.device }}{% if kullanici.role != "TECHNICIAN" %}<small>{{ o.request.assigned_technician }}</small>{% endif %}</span>
+  <span class="uyari-tarih">Son tarih: {{ o.son_tarih|date:"d.m.Y" }}</span>
+  <strong>{{ o.gecikme_gun }} gün gecikti</strong></li>{% endfor %}</ul>
+</section>{% endif %}

@@ -2,6 +2,7 @@
 {% block baslik %}Açık işler{% endblock %}
 {% block icerik %}
 <div class="bas"><h1>Açık işler</h1></div>
+{% include "servis/geciken_uyari.html" %}
 {% if teknisyenler %}<form class="secim">
   <label for="teknisyen">Teknisyen</label>
   <select id="teknisyen" name="teknisyen">{% for t in teknisyenler %}<option value="{{ t.user_id }}"{% if t == secili %} selected{% endif %}>{{ t.full_name }}</option>{% endfor %}</select>
