@@ -75,3 +75,12 @@ def ata(request, talep_id):
         request, talep_id, services.teknisyen_ata, "Talep teknisyene atandı.",
         request.POST.get("teknisyen"),
     )
+
+
+@require_POST
+def teklif(request, talep_id):
+    """FR-03"""
+    alanlar = [request.POST.get(a) for a in ("not", "tutar", "para_birimi", "gun")]
+    return _islem_yap(
+        request, talep_id, services.teklif_hazirla, "Teklif müşteri onayına gönderildi.", *alanlar
+    )

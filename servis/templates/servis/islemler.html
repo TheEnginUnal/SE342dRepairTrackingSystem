@@ -4,5 +4,13 @@
   <select id="teknisyen" name="teknisyen">{% for t in teknisyenler %}<option value="{{ t.user_id }}">{{ t.full_name }} ({{ t.specialization }})</option>{% endfor %}</select>
   <button class="dugme">Teknisyene ata</button>
 </form>
+{% elif kullanici.role == "TECHNICIAN" and talep.status == "ASSIGNED" %}
+<form method="post" action="{% url 'teklif' talep.request_id %}">{% csrf_token %}
+  <label for="not">İnceleme notu</label><textarea id="not" name="not"></textarea>
+  <label for="tutar">Tutar</label><input id="tutar" name="tutar" inputmode="decimal" placeholder="1250,50">
+  <label for="para">Para birimi</label><select id="para" name="para_birimi"><option>TRY</option><option>USD</option><option>EUR</option></select>
+  <label for="gun">Tahmini gün</label><input id="gun" name="gun" inputmode="numeric">
+  <button class="dugme">Teklifi gönder</button>
+</form>
 {% else %}<p class="soluk">Bu talepte sizin yapacağınız bir işlem yok.</p>
 {% endif %}

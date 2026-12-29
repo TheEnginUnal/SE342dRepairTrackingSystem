@@ -1,5 +1,7 @@
 """İş kuralları. Her işlem tek bir veritabanı işlemi (transaction) içinde yapılır;
 kurallar burada anlaşılır mesajla, ayrıca veritabanı kısıtlarıyla denetlenir."""
+from decimal import Decimal, InvalidOperation
+
 from django.db import connection, transaction
 from django.utils import timezone
 
@@ -98,3 +100,53 @@ def teknisyen_ata(koordinator, talep_id, teknisyen_id):
     talep.status = "ASSIGNED"
     talep.save()
     return talep
+
+
+# --- FR-03: İnceleme ve fiyat teklifi ----------------------------------------
+def _tutar(deger):
+    try:
+        tutar = Decimal((deger or "").strip().replace(",", "."))
+    except InvalidOperation:
+        raise IslemHatasi("Tutar için geçerli bir sayı girin (örnek: 1250,50).") from None
+    if not tutar.is_finite():
+        raise IslemHatasi("Tutar için geçerli bir sayı girin (örnek: 1250,50).")
+    if tutar <= 0:
+        raise IslemHatasi("Tutar sıfırdan büyük olmalı.")
+    if tutar >= Decimal("100000000"):
+        raise IslemHatasi("Tutar en fazla 99999999,99 olabilir.")
+    if tutar != tutar.quantize(Decimal("0.01")):
+        raise IslemHatasi("Tutar en fazla iki ondalık basamak içerebilir.")
+    return tutar
+
+
+def _atanan_teknisyen_kontrol(kullanici, talep):
+    if talep.assigned_technician_id != kullanici.pk:
+        raise IslemHatasi("Bu işlemi yalnızca talebe atanmış teknisyen yapabilir.")
+
+
+@transaction.atomic
+def teklif_hazirla(teknisyen, talep_id, inceleme_notu, tutar, para_birimi, tahmini_gun):
+    _rol_kontrol(teknisyen, Kullanici.TEKNISYEN)
+    talep = _talebi_kilitle(talep_id)
+    _atanan_teknisyen_kontrol(teknisyen, talep)
+    _durum_kontrol(talep, "ASSIGNED")
+    inceleme_notu = _metin(inceleme_notu, "İnceleme notu", 10)
+    tutar = _tutar(tutar)
+    if para_birimi not in ("TRY", "USD", "EUR"):
+        raise IslemHatasi("Para birimi TRY, USD veya EUR olmalı.")
+    tahmini_gun = _tam_sayi(tahmini_gun, "Tahmini gün")
+    if tahmini_gun <= 0:
+        raise IslemHatasi("Tahmini gün sıfırdan büyük olmalı.")
+    teklif = Teklif.objects.create(
+        request=talep,
+        prepared_by_technician=teknisyen,
+        inspection_notes=inceleme_notu,
+        amount=tutar,
+        currency=para_birimi,
+        estimated_days=tahmini_gun,
+        status="PENDING",
+        created_at=timezone.now(),
+    )
+    talep.status = "QUOTE_PENDING"
+    talep.save()
+    return teklif
