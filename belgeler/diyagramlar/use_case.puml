@@ -1,0 +1,76 @@
+@startuml
+!pragma layout smetana
+left to right direction
+
+skinparam dpi 200
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam nodesep 18
+skinparam ranksep 55
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontColor #111111
+}
+
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  FontStyle bold
+}
+
+skinparam usecase {
+  BackgroundColor #F9FAFB
+  BorderColor #333333
+  FontColor #111111
+  ArrowColor #333333
+}
+
+actor "Customer" as Customer
+actor "Service Coordinator" as Coordinator
+actor "Technician" as Technician
+
+rectangle "Technical Service and Repair Tracking System" {
+  usecase "UC-01: Open Service Request\n(FR-01)" as UC1
+  usecase "UC-04: Accept Quote\n(FR-04)" as UC4
+  usecase "UC-05: Decline Quote\n(FR-05)" as UC5
+
+  usecase "UC-02: Assign Request to Technician\n(FR-02)" as UC2
+  usecase "UC-07: Deliver Device to Customer\n(FR-07)" as UC7
+  usecase "UC-09: List Pending Quotes\n(FR-08)" as UC9
+
+  usecase "UC-03: Inspect Device & Prepare Quote\n(FR-03)" as UC3
+  usecase "UC-06: Start & Complete Repair\n(FR-06)" as UC6
+  usecase "UC-08: List Assigned Open Requests\n(FR-08)" as UC8
+  usecase "UC-10: Verify Quote Acceptance\n(FR-06, NFR-01)" as UC10
+  usecase "UC-11: View Overdue Repair Alert\n(FR-09, FR-10)" as UC11 #FFF0CF
+  usecase "UC-12: Log In by Role\n(FR-11)" as UC12 #E7F1EA
+  usecase "UC-13: Register & Add Device\n(FR-12)" as UC13 #E7F1EA
+}
+
+Customer -- UC1
+Customer -- UC4
+Customer -- UC5
+
+Coordinator -- UC2
+Coordinator -- UC7
+Coordinator -- UC9
+
+Technician -- UC3
+Technician -- UC6
+Technician -- UC8
+Coordinator -- UC8
+Technician -- UC9
+Coordinator -- UC11
+Technician -- UC11
+Customer -- UC12
+Coordinator -- UC12
+Technician -- UC12
+Customer -- UC13
+
+UC6 ..> UC10 : <<include>>
+@enduml

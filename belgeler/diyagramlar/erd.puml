@@ -1,0 +1,154 @@
+@startuml
+!pragma layout smetana
+hide circle
+
+skinparam dpi 200
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam nodesep 45
+skinparam ranksep 50
+
+skinparam entity {
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #F3F4F6
+  BorderColor #222222
+  FontColor #111111
+}
+
+skinparam note {
+  BackgroundColor #FAFAFA
+  BorderColor #666666
+  FontColor #111111
+  FontSize 10
+}
+
+skinparam arrow {
+  Color #333333
+  FontColor #222222
+  FontSize 10
+}
+
+entity "users" as users {
+  * **user_id** : INTEGER <<PK>>
+  --
+  * full_name : VARCHAR(100) [len ≥ 3]
+  * email : VARCHAR(150) <<UK>>
+  * phone : VARCHAR(20)
+  * role : VARCHAR(25) [CHECK rol]
+    specialization : VARCHAR(100) [yalnız TECHNICIAN]
+  * is_active : BOOLEAN
+  * created_at : TIMESTAMPTZ
+}
+
+entity "devices" as devices {
+  * **device_id** : INTEGER <<PK, UK1>>
+  --
+  * customer_id : INTEGER <<FK, UK1>>
+  * device_type : VARCHAR(50)
+  * brand : VARCHAR(50)
+  * model : VARCHAR(80)
+  * serial_number : VARCHAR(80) <<UK>>
+}
+
+entity "service_requests" as sr {
+  * **request_id** : INTEGER <<PK>>
+  --
+  * request_code : VARCHAR(20) <<UK>>
+  * customer_id : INTEGER <<FK>>
+  * device_id : INTEGER <<FK>>
+    assigned_by_id : INTEGER <<FK>>
+    assigned_technician_id : INTEGER <<FK>>
+  * issue_description : TEXT [len ≥ 10]
+  * status : VARCHAR(25) [CHECK 7 durum]
+  * opened_at : TIMESTAMPTZ
+    assigned_at : TIMESTAMPTZ
+    delivered_at : TIMESTAMPTZ
+}
+
+entity "quotes" as quotes {
+  * **quote_id** : INTEGER <<PK, UK2>>
+  --
+  * request_id : INTEGER <<FK, UK2>>
+  * prepared_by_technician_id : INTEGER <<FK>>
+  * inspection_notes : TEXT [len ≥ 10]
+  * amount : NUMERIC(10,2) [> 0]
+  * currency : CHAR(3) [TRY | USD | EUR]
+  * estimated_days : INTEGER [> 0]
+  * status : VARCHAR(20) <<UK2>> [PENDING | ACCEPTED | REJECTED]
+  * created_at : TIMESTAMPTZ
+    decided_at : TIMESTAMPTZ
+}
+
+entity "repairs" as repairs {
+  * **repair_id** : INTEGER <<PK>>
+  --
+  * request_id : INTEGER <<FK, UK>>
+  * quote_id : INTEGER <<FK, UK>>
+  * technician_id : INTEGER <<FK>>
+  * accepted_quote_status : VARCHAR(20) <<FK*>> [= 'ACCEPTED']
+    work_notes : TEXT
+  * started_at : TIMESTAMPTZ
+    completed_at : TIMESTAMPTZ
+}
+
+users ||--o{ devices : "owns (customer_id)"
+users ||--o{ sr : "opens (customer_id)"
+users |o--o{ sr : "assigns (assigned_by_id)"
+users |o--o{ sr : "handles (assigned_technician_id)"
+devices ||--o{ sr : "  subject_of\n  (device_id, customer_id)"
+sr ||--o{ quotes : "has (request_id)"
+users ||--o{ quotes : "prepares (prepared_by_technician_id)"
+sr ||--o| repairs : "results_in (request_id)"
+quotes ||--o| repairs : "fk_repair_accepted_quote\n(quote_id, request_id, ACCEPTED)"
+users ||--o{ repairs : "performs (technician_id)"
+
+note as N_CHECKS
+  **CHECK ve UNIQUE kısıtları (NFR-01)**
+  users: chk_specialization_technician_only
+  devices: uq_device_customer (device_id, customer_id)
+  service_requests:
+  • chk_assignment_consistency: OPEN ⇔ atama alanları NULL;
+    diğer durumlarda dolu ve assigned_at ≥ opened_at (FR-02)
+  • chk_delivery_consistency: DELIVERED ⇔ delivered_at ≥ opened_at (FR-07)
+  • chk_customer_technician_distinct: teknisyen ≠ müşteri
+  • fk_request_customer_device: (device_id, customer_id) → devices
+  quotes:
+  • chk_quote_decision_consistency: PENDING ⇔ decided_at NULL;
+    karar sonrası decided_at ≥ created_at (FR-04, FR-05)
+  • uq_quote_request_status, uq_request_active_quote
+  repairs:
+  • fk_repair_accepted_quote: yalnız ACCEPTED teklif (FR-06)
+  • chk_repair_time_consistency: completed_at ≥ started_at
+end note
+
+note as N_TRIGGERS
+  **Tetikleyiciler (NFR-01)**
+  • trg_validate_device_owner: sahip CUSTOMER
+  • trg_validate_service_request:
+    sahip CUSTOMER, atayan SERVICE_COORDINATOR,
+    atanan aktif TECHNICIAN (FR-01, FR-02);
+    ACCEPTED teklif yoksa IN_REPAIR / REPAIR_COMPLETED /
+    DELIVERED yasak (FR-06, FR-07);
+    onarımı olan talep REJECTED_CLOSED olamaz (FR-05)
+  • trg_validate_quote: yalnız atanmış teknisyen (FR-03)
+  • trg_validate_repair_technician: TECHNICIAN (FR-06)
+end note
+
+note as N_INDEXES
+  **İndeksler (NFR-02) ve gösterim**
+  • idx_service_requests_tech_open — Sorgu 1
+  • idx_quotes_pending — Sorgu 2
+  • idx_devices_customer_id, idx_service_requests_customer_id,
+    idx_quotes_request_id — JOIN
+  UK1 / UK2: bileşik tekil anahtar
+  FK*: bileşik FK parçası · [ … ]: CHECK kısıtı
+  Kontrollü denormalizasyon: service_requests.customer_id ve
+  repairs.request_id (bkz. 04_erd.md 4.5)
+end note
+
+repairs .. N_CHECKS
+users .. N_TRIGGERS
+quotes .. N_INDEXES
+@enduml
