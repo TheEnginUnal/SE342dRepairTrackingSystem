@@ -6,10 +6,10 @@
 </form>
 {% elif kullanici.role == "TECHNICIAN" and talep.status == "ASSIGNED" %}
 <form method="post" action="{% url 'teklif' talep.request_id %}">{% csrf_token %}
-  <label for="not">İnceleme notu</label><textarea id="not" name="not"></textarea>
-  <label for="tutar">Tutar</label><input id="tutar" name="tutar" inputmode="decimal" placeholder="1250,50">
-  <label for="para">Para birimi</label><select id="para" name="para_birimi"><option>TRY</option><option>USD</option><option>EUR</option></select>
-  <label for="gun">Tahmini gün</label><input id="gun" name="gun" inputmode="numeric">
+  <label for="not">İnceleme notu</label><textarea id="not" name="not">{{ girilen.not }}</textarea>
+  <label for="tutar">Tutar</label><input id="tutar" name="tutar" inputmode="decimal" placeholder="1250,50" value="{{ girilen.tutar }}">
+  <label for="para">Para birimi</label><select id="para" name="para_birimi"><option>TRY</option><option{% if girilen.para_birimi == "USD" %} selected{% endif %}>USD</option><option{% if girilen.para_birimi == "EUR" %} selected{% endif %}>EUR</option></select>
+  <label for="gun">Tahmini gün</label><input id="gun" name="gun" inputmode="numeric" value="{{ girilen.gun }}">
   <button class="dugme">Teklifi gönder</button>
 </form>
 {% elif kullanici.role == "CUSTOMER" and teklif.status == "PENDING" %}
@@ -27,7 +27,7 @@
 {% elif kullanici.role == "TECHNICIAN" and talep.status == "IN_REPAIR" %}
 <form method="post" action="{% url 'onarim_tamamla' talep.request_id %}">{% csrf_token %}
   <label for="yapilan_is">Yapılan iş</label>
-  <textarea id="yapilan_is" name="yapilan_is" required minlength="10">{{ onarim.work_notes|default_if_none:"" }}</textarea>
+  <textarea id="yapilan_is" name="yapilan_is" required minlength="10">{% if girilen %}{{ girilen.yapilan_is }}{% else %}{{ onarim.work_notes|default_if_none:"" }}{% endif %}</textarea>
   <button class="dugme genis">Onarımı tamamla</button>
 </form>
 {% elif kullanici.role == "SERVICE_COORDINATOR" and talep.status == "REPAIR_COMPLETED" %}

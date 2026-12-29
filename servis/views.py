@@ -1,5 +1,7 @@
+from functools import wraps
+
 from django.contrib import messages
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from . import services
@@ -80,25 +82,49 @@ def talepler(request):
     return render(request, "servis/talepler.html", {"talepler": _gorunen_talepler(request.kullanici)})
 
 
-def _islem_yap(request, talep_id, fonksiyon, basari, *args):
-    """Servis fonksiyonunu çalıştırır, sonucu mesaj olarak gösterip detaya döner."""
-    try:
-        fonksiyon(request.kullanici, talep_id, *args)
-        messages.success(request, basari)
-    except services.IslemHatasi as hata:
-        messages.error(request, str(hata))
-    return redirect("talep_detay", talep_id=talep_id)
+def talep_islemi(gorunum):
+    """İşlem adresleri yalnızca POST kabul eder; adresi açan (GET) talep sayfasına döner."""
+
+    @wraps(gorunum)
+    def sarmal(request, talep_id):
+        if request.method != "POST":
+            return redirect("talep_detay", talep_id=talep_id)
+        return gorunum(request, talep_id)
+
+    return sarmal
 
 
-def talep_detay(request, talep_id):
-    talep = get_object_or_404(_gorunen_talepler(request.kullanici), pk=talep_id)
+def _detay_sayfasi(request, talep, girilen=None):
     baglam = {
         "talep": talep,
         "teklif": talep.teklifler.select_related("prepared_by_technician").order_by("-created_at").first(),
         "onarim": getattr(talep, "onarim", None),
         "teknisyenler": Kullanici.objects.filter(role=Kullanici.TEKNISYEN, is_active=True).order_by("user_id"),
+        "girilen": girilen,
     }
     return render(request, "servis/talep_detay.html", baglam)
+
+
+def talep_detay(request, talep_id):
+    talep = _gorunen_talepler(request.kullanici).filter(pk=talep_id).first()
+    if talep is None:
+        messages.error(request, "Talep bulunamadı veya bu talebi görme yetkiniz yok.")
+        return redirect("talepler")
+    return _detay_sayfasi(request, talep)
+
+
+def _islem_yap(request, talep_id, fonksiyon, basari, *args):
+    """Servis fonksiyonunu çalıştırır. Hata olursa girilen değerler formda korunur."""
+    try:
+        fonksiyon(request.kullanici, talep_id, *args)
+    except services.IslemHatasi as hata:
+        messages.error(request, str(hata))
+        talep = _gorunen_talepler(request.kullanici).filter(pk=talep_id).first()
+        if talep is None:
+            return redirect("talepler")
+        return _detay_sayfasi(request, talep, request.POST)
+    messages.success(request, basari)
+    return redirect("talep_detay", talep_id=talep_id)
 
 
 def talep_yeni(request):
@@ -117,7 +143,7 @@ def talep_yeni(request):
     return render(request, "servis/talep_yeni.html", baglam)
 
 
-@require_POST
+@talep_islemi
 def ata(request, talep_id):
     """FR-02"""
     return _islem_yap(
@@ -126,7 +152,7 @@ def ata(request, talep_id):
     )
 
 
-@require_POST
+@talep_islemi
 def teklif(request, talep_id):
     """FR-03"""
     alanlar = [request.POST.get(a) for a in ("not", "tutar", "para_birimi", "gun")]
@@ -135,25 +161,25 @@ def teklif(request, talep_id):
     )
 
 
-@require_POST
+@talep_islemi
 def kabul(request, talep_id):
     """FR-04"""
     return _islem_yap(request, talep_id, services.teklif_kabul, "Teklifi kabul ettiniz.")
 
 
-@require_POST
+@talep_islemi
 def reddet(request, talep_id):
     """FR-05"""
     return _islem_yap(request, talep_id, services.teklif_reddet, "Teklifi reddettiniz, talep kapatıldı.")
 
 
-@require_POST
+@talep_islemi
 def onarim_baslat(request, talep_id):
     """FR-06"""
     return _islem_yap(request, talep_id, services.onarim_baslat, "Onarım başladı.")
 
 
-@require_POST
+@talep_islemi
 def onarim_tamamla(request, talep_id):
     """FR-06"""
     return _islem_yap(
@@ -162,7 +188,7 @@ def onarim_tamamla(request, talep_id):
     )
 
 
-@require_POST
+@talep_islemi
 def teslim(request, talep_id):
     """FR-07"""
     return _islem_yap(request, talep_id, services.teslim_et, "Cihaz müşteriye teslim edildi, talep kapandı.")
