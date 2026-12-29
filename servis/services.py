@@ -157,6 +157,29 @@ def teklif_hazirla(teknisyen, talep_id, inceleme_notu, tutar, para_birimi, tahmi
     return teklif
 
 
+# --- FR-04: Teklifi kabul etme -----------------------------------------------
+def _bekleyen_teklif(musteri, talep_id):
+    """Müşterinin kendi talebine ait, karar bekleyen teklifini kilitleyerek getirir."""
+    _rol_kontrol(musteri, Kullanici.MUSTERI)
+    talep = _talebi_kilitle(talep_id)
+    if talep.customer_id != musteri.pk:
+        raise IslemHatasi("Yalnızca kendi talebinize ait teklif için karar verebilirsiniz.")
+    teklif = talep.teklifler.select_for_update().filter(status="PENDING").first()
+    if teklif is None:
+        raise IslemHatasi("Bu talepte karar bekleyen bir teklif yok.")
+    return talep, teklif
+
+
+@transaction.atomic
+def teklif_kabul(musteri, talep_id):
+    """Talep QUOTE_PENDING durumunda kalır; onarım başlayınca IN_REPAIR olur (FR-06)."""
+    _, teklif = _bekleyen_teklif(musteri, talep_id)
+    teklif.status = "ACCEPTED"
+    teklif.decided_at = timezone.now()
+    teklif.save()
+    return teklif
+
+
 # --- FR-11: Rol seçimli giriş ------------------------------------------------
 def giris_yap(rol, eposta):
     """Parola yoktur (demo). E-posta, seçilen role ait aktif bir kullanıcının olmalıdır."""

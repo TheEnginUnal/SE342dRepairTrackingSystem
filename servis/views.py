@@ -133,3 +133,9 @@ def teklif(request, talep_id):
     return _islem_yap(
         request, talep_id, services.teklif_hazirla, "Teklif müşteri onayına gönderildi.", *alanlar
     )
+
+
+@require_POST
+def kabul(request, talep_id):
+    """FR-04"""
+    return _islem_yap(request, talep_id, services.teklif_kabul, "Teklifi kabul ettiniz.")
