@@ -15,7 +15,11 @@
 {% elif kullanici.role == "CUSTOMER" and teklif.status == "PENDING" %}
 <p>Teknisyen <b>{{ teklif.amount }} {{ teklif.currency }}</b> tutarında, {{ teklif.estimated_days }} gün sürecek bir onarım öneriyor.</p>
 <form method="post" action="{% url 'kabul' talep.request_id %}">{% csrf_token %}<button class="dugme genis">Teklifi kabul et</button></form>
+<form method="post" action="{% url 'reddet' talep.request_id %}">{% csrf_token %}<button class="dugme ret genis">Teklifi reddet</button></form>
+<p class="soluk ipucu">Reddederseniz talep kapanır ve geri açılamaz.</p>
 {% elif kullanici.role == "CUSTOMER" and talep.status == "QUOTE_PENDING" and teklif.status == "ACCEPTED" %}
 <p class="soluk">Teklifi kabul ettiniz. Teknisyenin onarımı başlatması bekleniyor.</p>
+{% elif talep.status == "REJECTED_CLOSED" %}
+<p class="soluk">Teklif reddedildiği için talep kapandı.{% if kullanici.role == "CUSTOMER" %} Yeniden hizmet almak için <a href="{% url 'talep_yeni' %}">yeni talep açın</a>.{% endif %}</p>
 {% else %}<p class="soluk">Bu talepte sizin yapacağınız bir işlem yok.</p>
 {% endif %}

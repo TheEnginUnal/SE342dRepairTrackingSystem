@@ -139,3 +139,9 @@ def teklif(request, talep_id):
 def kabul(request, talep_id):
     """FR-04"""
     return _islem_yap(request, talep_id, services.teklif_kabul, "Teklifi kabul ettiniz.")
+
+
+@require_POST
+def reddet(request, talep_id):
+    """FR-05"""
+    return _islem_yap(request, talep_id, services.teklif_reddet, "Teklifi reddettiniz, talep kapatıldı.")

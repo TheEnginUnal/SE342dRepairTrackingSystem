@@ -31,3 +31,4 @@ input,select,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid 
 .demo summary{cursor:pointer;color:var(--ana)}.demo button{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--cizgi);border-radius:6px;padding:8px 12px;margin-bottom:6px;cursor:pointer}.demo button:hover{border-color:var(--ana)}.demo small{display:block}
 .ek{display:inline-block;margin-top:6px;font-size:14px}
 .dar{max-width:620px}
+.ipucu{font-size:14px;margin:8px 0 0}.ret{margin-top:10px}

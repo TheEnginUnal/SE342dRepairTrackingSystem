@@ -180,6 +180,19 @@ def teklif_kabul(musteri, talep_id):
     return teklif
 
 
+# --- FR-05: Teklifi reddetme ve talebi kapatma --------------------------------
+@transaction.atomic
+def teklif_reddet(musteri, talep_id):
+    """Ret kesindir (vize Varsayım 3): talep kapanır, onarım başlatılamaz."""
+    talep, teklif = _bekleyen_teklif(musteri, talep_id)
+    teklif.status = "REJECTED"
+    teklif.decided_at = timezone.now()
+    teklif.save()
+    talep.status = "REJECTED_CLOSED"
+    talep.save()
+    return teklif
+
+
 # --- FR-11: Rol seçimli giriş ------------------------------------------------
 def giris_yap(rol, eposta):
     """Parola yoktur (demo). E-posta, seçilen role ait aktif bir kullanıcının olmalıdır."""
