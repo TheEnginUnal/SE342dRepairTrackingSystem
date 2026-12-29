@@ -1,0 +1,59 @@
+{
+ "kosu": "hata_once",
+ "surum": "db90fbe",
+ "testler": {
+  "T-14": {
+   "zaman": "29.12.2026 15:57:46",
+   "durum": "FAIL",
+   "hata": "",
+   "kontroller": [
+    {
+     "ad": "Hazırlıktan önce uyarıdaki kodlar",
+     "beklenen": [
+      "0003"
+     ],
+     "gercek": [
+      "0003"
+     ],
+     "gecti": true
+    },
+    {
+     "ad": "Talep teslim edildi, onarım bitişi boş",
+     "beklenen": [
+      "DELIVERED",
+      null
+     ],
+     "gercek": [
+      "DELIVERED",
+      null
+     ],
+     "gecti": true
+    },
+    {
+     "ad": "Uyarıdaki kodlar",
+     "beklenen": [],
+     "gercek": [
+      "0003"
+     ],
+     "gecti": false
+    }
+   ],
+   "kanit": [
+    {
+     "dosya": "T-14_1.png",
+     "aciklama": "Talep teslim edildikten sonra Açık işler"
+    }
+   ],
+   "db": [
+    [
+     {
+      "request_code": "SRV-2026-0003",
+      "status": "DELIVERED",
+      "completed_at": ""
+     }
+    ]
+   ]
+  }
+ },
+ "tarayici": "Google Chrome 159.0.8154.113"
+}

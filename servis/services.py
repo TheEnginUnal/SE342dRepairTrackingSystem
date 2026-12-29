@@ -270,14 +270,16 @@ def geciken_onarimlar(kullanici, bugun=None):
     """Son tarih = onarımın başladığı gün (Türkiye saati) + kabul edilen teklifteki tahmini gün.
 
     Bugün son tarihi geçmişse ve onarım bitmemişse onarım gecikmiştir; son günün kendisi gecikme değildir.
-    Koordinatör hepsini, teknisyen kendisine atananları görür; müşteriye uyarı gösterilmez.
+    Yalnızca onarımdaki (IN_REPAIR) talepler sayılır; kapanmış talep uyarıda kalmaz.
+    Koordinatör hepsini, teknisyen kendisine atananları görür; diğer rollere uyarı gösterilmez.
     Sonuç saklanmaz, her sayfa açılışında güncel kayıtlardan yeniden hesaplanır.
+    bugun: datetime.date; verilmezse Türkiye saatine göre bugün.
     """
-    if kullanici.role == Kullanici.MUSTERI:
+    if kullanici.role not in (Kullanici.KOORDINATOR, Kullanici.TEKNISYEN):
         return []
     bugun = bugun or timezone.localdate()
     onarimlar = Onarim.objects.select_related("request__device", "request__assigned_technician", "quote").filter(
-        completed_at__isnull=True
+        completed_at__isnull=True, request__status="IN_REPAIR"
     )
     if kullanici.role == Kullanici.TEKNISYEN:
         onarimlar = onarimlar.filter(request__assigned_technician=kullanici)

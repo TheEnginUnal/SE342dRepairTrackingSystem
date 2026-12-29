@@ -72,7 +72,7 @@ Testler Google Chrome'u açıp uygulamayı kullanır. Uygulama açıkken ikinci 
 .venv\Scripts\python testler/yeni_modul.py deneme hepsi
 ```
 
-Son satırdaki `hepsi` T-01–T-13'ü çalıştırır. Bağlantı bilgilerini değiştirdiysen 3. adımdaki değişkenleri bu pencerede de ver.
+Son satırdaki `hepsi` T-01–T-14'ü çalıştırır. Bağlantı bilgilerini değiştirdiysen 3. adımdaki değişkenleri bu pencerede de ver.
 
 **Dikkat:** Testler her adımda veritabanını başlangıç verisine döndürür, eklediğin kayıtlar silinir. Sonuçlar `belgeler/kanit/deneme` klasörüne yazılır.
 
@@ -82,5 +82,5 @@ Son satırdaki `hepsi` T-01–T-13'ü çalıştırır. Bağlantı bilgilerini de
 |---|---|
 | `servis/` | Uygulama. İş kuralları `services.py`, sayfalar `views.py` ve `templates/` |
 | `veritabani/` | Şema, başlangıç verisi, sorgular, sıfırlama betikleri |
-| `testler/` | Otomatik testler (T-01–T-13) |
+| `testler/` | Otomatik testler (T-01–T-14) |
 | `belgeler/` | Gereksinimler, diyagramlar, test tasarımı, test sonuçları ve kanıtlar |

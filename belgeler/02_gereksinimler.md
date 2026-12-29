@@ -42,7 +42,7 @@ Son tarih = onarımın başladığı gün (Türkiye saati) + kabul edilen teklif
 
 1. Bugün son tarihten sonraysa ve onarım bitmemişse onarım gecikmiş sayılır.
 2. Bugün son tarihe eşitse gecikmiş sayılmaz. Ertesi gün gecikme 1 gündür.
-3. Tamamlanmış onarım gecikmiş sayılmaz.
+3. Tamamlanmış onarım gecikmiş sayılmaz. Talebi onarımda olmayan (tamamlanmış, teslim edilmiş) kayıtlar da sayılmaz.
 
 ### FR-10 Gecikme uyarısının gösterilmesi
 
@@ -102,7 +102,9 @@ Müşteri kaydı ve cihaz ekleme de mevcut `users` ve `devices` tablolarını ku
 | FR-06 | TSRTS-68 | T-04, T-05, T-11 |
 | FR-07 | TSRTS-69 | T-05 |
 | FR-08 | TSRTS-70 | T-06 |
-| FR-09 | TSRTS-72 | T-08, T-09, T-10, T-13 |
-| FR-10 | TSRTS-73 | T-08, T-11, T-12 |
+| FR-09 | TSRTS-72, TSRTS-75 | T-08, T-09, T-10, T-13, T-14 |
+| FR-10 | TSRTS-73, TSRTS-75 | T-08, T-11, T-12, T-14 |
 | FR-11 | TSRTS-86 | Ayrı test yok |
 | FR-12 | TSRTS-87 | Ayrı test yok |
+
+TSRTS-75, FR-09 ve FR-10'un kodlanması için açılan teknik görevdir.

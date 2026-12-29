@@ -5,7 +5,8 @@ Kullanım: python testler/yeni_modul.py            (yalnızca yeni modül)
           python testler/yeni_modul.py deneme T-14 (tek test)
 """
 import sys
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 from mevcut_islevler import TESTLER as MEVCUT
 from ortak import kostur, sorgu
@@ -29,7 +30,7 @@ def t08(t):
     t.giris("Selin")
     t.ac("/acik-isler/")
     t.goruntu("Koordinatörün Açık işler ekranı")
-    gun = (date.today() - date(2026, 12, 4)).days
+    gun = (datetime.now(ZoneInfo("Europe/Istanbul")).date() - date(2026, 12, 4)).days
     t.kontrol("Uyarı satırları", [("0003", "Son tarih: 04.12.2026", f"{gun} gün gecikti")], uyari(t))
 
 
