@@ -7,6 +7,8 @@ Finalde eklenen yeni modül: **geciken onarım uyarısı** (FR-09, FR-10).
 
 Python, Django ve PostgreSQL ile yazıldı. Veritabanı şeması vizedeki şemadır.
 
+**Rapor:** [Final_Raporu.pdf](belgeler/Final_Raporu.pdf) · **Video:** https://youtu.be/y9Rk6zaamGk
+
 ## Gerekenler
 
 - Python 3.12 veya üstü
