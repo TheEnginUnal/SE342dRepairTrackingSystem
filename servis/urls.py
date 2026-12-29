@@ -16,4 +16,5 @@ urlpatterns = [
     path("talepler/<int:talep_id>/reddet/", views.reddet, name="reddet"),
     path("talepler/<int:talep_id>/onarim/baslat/", views.onarim_baslat, name="onarim_baslat"),
     path("talepler/<int:talep_id>/onarim/tamamla/", views.onarim_tamamla, name="onarim_tamamla"),
+    path("talepler/<int:talep_id>/teslim/", views.teslim, name="teslim"),
 ]

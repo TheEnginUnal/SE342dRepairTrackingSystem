@@ -231,6 +231,18 @@ def onarim_tamamla(teknisyen, talep_id, yapilan_is):
     return onarim
 
 
+# --- FR-07: Cihazı teslim etme -----------------------------------------------
+@transaction.atomic
+def teslim_et(koordinator, talep_id):
+    _rol_kontrol(koordinator, Kullanici.KOORDINATOR)
+    talep = _talebi_kilitle(talep_id)
+    _durum_kontrol(talep, "REPAIR_COMPLETED")
+    talep.delivered_at = timezone.now()
+    talep.status = "DELIVERED"
+    talep.save()
+    return talep
+
+
 # --- FR-11: Rol seçimli giriş ------------------------------------------------
 def giris_yap(rol, eposta):
     """Parola yoktur (demo). E-posta, seçilen role ait aktif bir kullanıcının olmalıdır."""

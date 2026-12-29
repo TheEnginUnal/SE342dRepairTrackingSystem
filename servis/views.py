@@ -160,3 +160,9 @@ def onarim_tamamla(request, talep_id):
         request, talep_id, services.onarim_tamamla, "Onarım tamamlandı, cihaz teslime hazır.",
         request.POST.get("yapilan_is"),
     )
+
+
+@require_POST
+def teslim(request, talep_id):
+    """FR-07"""
+    return _islem_yap(request, talep_id, services.teslim_et, "Cihaz müşteriye teslim edildi, talep kapandı.")

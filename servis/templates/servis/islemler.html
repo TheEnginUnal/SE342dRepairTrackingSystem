@@ -30,6 +30,13 @@
   <textarea id="yapilan_is" name="yapilan_is" required minlength="10">{{ onarim.work_notes|default_if_none:"" }}</textarea>
   <button class="dugme genis">Onarımı tamamla</button>
 </form>
+{% elif kullanici.role == "SERVICE_COORDINATOR" and talep.status == "REPAIR_COMPLETED" %}
+<p>Onarım tamamlandı. Cihazı {{ talep.customer }} adlı müşteriye verdiğinizde teslimi kaydedin.</p>
+<form method="post" action="{% url 'teslim' talep.request_id %}">{% csrf_token %}<button class="dugme genis">Teslim edildi olarak kaydet</button></form>
+{% elif talep.status == "REPAIR_COMPLETED" %}
+<p class="soluk">Onarım tamamlandı. Cihazın servis koordinatörü tarafından teslim edilmesi bekleniyor.</p>
+{% elif talep.status == "DELIVERED" %}
+<p class="soluk">Cihaz teslim edildi, talep kapandı.</p>
 {% elif talep.status == "REJECTED_CLOSED" %}
 <p class="soluk">Teklif reddedildiği için talep kapandı.{% if kullanici.role == "CUSTOMER" %} Yeniden hizmet almak için <a href="{% url 'talep_yeni' %}">yeni talep açın</a>.{% endif %}</p>
 {% else %}<p class="soluk">Bu talepte sizin yapacağınız bir işlem yok.</p>
